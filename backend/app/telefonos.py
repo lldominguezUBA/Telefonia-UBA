@@ -1,9 +1,9 @@
 """Alta de teléfonos asignados y textos de aprovisionamiento por MAC."""
-from pathlib import Path
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import RedirectResponse
 from pydantic import Field, model_validator
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -61,9 +61,9 @@ def ficha(db, mac):
                  descripcion=textos.descripcion if textos else "", pantalla=textos.pantalla if textos else "")
 
 
-@router.get("/alta", response_class=FileResponse, include_in_schema=False)
+@router.get("/alta", response_class=RedirectResponse, include_in_schema=False)
 def formulario():
-    return FileResponse(Path(__file__).with_name("telefonos.html"))
+    return RedirectResponse("/")
 
 
 @router.post("", response_model=Ficha, status_code=201)

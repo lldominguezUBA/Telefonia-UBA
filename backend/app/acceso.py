@@ -12,12 +12,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .bloques import completo, BLOQUES, SEDES, SEDE_POR_BLOQUE, bloque
-from .database import Auditoria, Dispositivo, Usuario, session
+from .database import Auditoria, Dispositivo, Usuario, session, IdentidadMicrosoft, SesionWeb, Intento
 from .schemas import Datos, Mac, normalizar_mac
 
 router = APIRouter(tags=["Administración"])
 DB = Annotated[Session, Depends(session)]
-Nombre = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_.-]{1,64}$")]
+Nombre = Annotated[str, Field(max_length=64, pattern=r"^([a-zA-Z0-9_.-]+|[a-z0-9_.+-]+@([a-z0-9-]+\.)*uba\.ar)$")]
 Rol = Literal["superadmin", "admin_sede", "tecnico", "operador", "auditor", "usuario"]
 basic = HTTPBasic(scheme_name="Administracion", realm="Telefonia UBA", auto_error=False)
 
@@ -31,6 +31,8 @@ class Cuenta(Datos):
 
     @model_validator(mode="after")
     def validar(self):
+        if self.rol == "tecnico":
+            self.rol = "admin_sede"
         local = self.rol in ("admin_sede", "tecnico", "operador", "usuario")
         if local != bool(self.sedes) or not set(self.sedes) <= SEDES.keys():
             raise ValueError("Indicá sedes válidas solo para roles locales")
@@ -46,7 +48,7 @@ class Alta(Cuenta):
 
 
 def publicar(u):
-    return dict(nombre=u.nombre, rol=u.rol, activo=u.activo, sedes=u.sedes,
+    return dict(nombre=u.nombre, rol="admin_sede" if u.rol == "tecnico" else u.rol, activo=u.activo, sedes=u.sedes,
                 bloques=u.bloques, mac=u.mac)
 
 
@@ -74,7 +76,7 @@ def registrar(db, contexto, instancias):
         return
     cambios = []
     for obj in [*db.new, *db.dirty, *db.deleted]:
-        if isinstance(obj, Auditoria):
+        if isinstance(obj, (Auditoria, SesionWeb, Intento)):
             continue
         estado = inspect(obj)
         accion = "alta" if obj in db.new else "baja" if obj in db.deleted else "edicion"
@@ -126,29 +128,29 @@ def filtrar(db, consulta, campo):
 LECTURA = {"/monitoreo/sedes", "/sedes/{sede}/monitoreo", "/sedes", "/bloques", "/internos", "/internos/{numero}", "/sedes/{sede}/internos",
            "/dispositivos", "/dispositivos/{mac}", "/dispositivos/{mac}/perfil", "/modelos",
            "/telefonos/{mac}", "/telefonos/{mac}/estado", "/telefonos/{mac}/configuracion", "/estados"}
-TECNICA = {"/internos", "/internos/{numero}", "/sedes/{sede}/internos",
-           "/dispositivos", "/dispositivos/{mac}", "/telefonos", "/telefonos/{mac}",
-           "/telefonos/{mac}/configuracion"}
+CONSULTA_SEDE = {"/monitoreo/sedes", "/sedes", "/bloques", "/internos",
+                 "/internos/{numero}", "/sedes/{sede}/internos", "/dispositivos",
+                 "/dispositivos/{mac}", "/telefonos/{mac}", "/telefonos/{mac}/estado",
+                 "/estados"}
 
 
 def autorizado(u, ruta, metodo):
-    if u.rol == "superadmin" or ruta == "/yo":
+    if u.rol == "superadmin" or ruta in ("/yo", "/auth/salir"):
         return True
+    if u.rol in ("admin_sede", "tecnico"):
+        return metodo == "GET" and ruta in CONSULTA_SEDE
     if ruta in {"/internos/{numero}/desvios", "/internos/{numero}/transferencias",
                 "/sedes/{sede}/capturas", "/sedes/{sede}/capturas/{codigo}"}:
-        return u.rol == "admin_sede" or (metodo == "GET" and u.rol in ("tecnico", "auditor"))
+        return metodo == "GET" and u.rol == "auditor"
     if ruta == "/internos/{numero}/llamadas":
-        return metodo == "GET" and u.rol in ("admin_sede", "auditor")
+        return metodo == "GET" and u.rol == "auditor"
     if u.rol == "auditor":
         return metodo == "GET" and ruta in LECTURA | {
             "/auditoria", "/troncales", "/troncales/{gateway}", "/secretarias", "/secretarias/{jefe}"}
     if u.rol == "usuario":
         return (ruta == "/telefonos/{mac}/configuracion" and metodo in ("GET", "PATCH")
                 or ruta in ("/telefonos/{mac}", "/telefonos/{mac}/estado") and metodo == "GET")
-    if metodo == "GET":
-        return ruta in LECTURA or (ruta == "/telefonos/alta" and u.rol in ("tecnico", "admin_sede"))
-    return (u.rol in ("tecnico", "admin_sede") and ruta in TECNICA
-            or u.rol == "admin_sede" and ruta == "/dispositivos/{mac}/perfil")
+    return u.rol == "operador" and metodo == "GET" and ruta in LECTURA
 
 
 def proteger(request: Request, response: Response, db: DB,
@@ -156,14 +158,27 @@ def proteger(request: Request, response: Response, db: DB,
     ruta = request.scope["route"].path
     if ruta in ("/salud", "/freeswitch/xml", "/freeswitch/cdr"):
         return
+    if ruta in ("/", "/telefonos/alta", "/auth/microsoft", "/auth/microsoft/callback"):
+        return
     origen = request.headers.get("origin")
     if (request.headers.get("sec-fetch-site") == "cross-site"
             or origen and origen != str(request.base_url).rstrip("/")):
         raise HTTPException(403, "Origen no autorizado")
-    u = db.get(Usuario, cred.username) if cred and len(cred.username) <= 64 else None
-    if (not u or not u.activo or
-            not secrets.compare_digest(sha256(cred.password.encode()).hexdigest(), u.resumen)):
-        raise HTTPException(401, "Credencial inválida", headers={"WWW-Authenticate": 'Basic realm="Telefonia UBA"'})
+    if ruta in ("/auth/sesion", "/auth/laboratorio"):
+        return
+    if cred:
+        u = db.get(Usuario, cred.username) if len(cred.username) <= 64 else None
+        if (not u or not u.activo or db.get(IdentidadMicrosoft, u.nombre) or
+                not secrets.compare_digest(sha256(cred.password.encode()).hexdigest(), u.resumen)):
+            raise HTTPException(401, "Credencial inválida", headers={"WWW-Authenticate": 'Basic realm="Telefonia UBA"'})
+    else:
+        u = desde_cookie(request, db)
+        if not u and request.headers.get("x-uba"):
+            raise HTTPException(401, "Sesión vencida")
+        if not u:
+            raise HTTPException(401, "Credencial inválida", headers={"WWW-Authenticate": 'Basic realm="Telefonia UBA"'})
+        if request.method != "GET" and request.headers.get("x-uba") != "1":
+            raise HTTPException(403, "Falta encabezado de sesión")
     response.headers["Cache-Control"] = "private, no-store"
     if not autorizado(u, ruta, request.method):
         raise HTTPException(403, "Operación no permitida")
@@ -235,6 +250,7 @@ def editar(nombre: Nombre, datos: Cuenta, db: DB):
         raise HTTPException(409, "No podés modificar tu propio rol o estado")
     verificar_equipo(db, datos)
     u = obtener(db, nombre)
+    revocar(db, nombre)
     for campo, valor in datos.model_dump().items():
         setattr(u, campo, valor)
     db.commit()
@@ -258,3 +274,22 @@ def historial(db: DB, usuario: Nombre | None = None, inicio: int = Query(0, ge=0
     if usuario:
         consulta = consulta.where(Auditoria.usuario == usuario)
     return db.scalars(consulta.order_by(Auditoria.id.desc()).offset(inicio).limit(limite)).all()
+
+
+def revocar(db, nombre):
+    db.execute(SesionWeb.__table__.delete().where(SesionWeb.nombre == nombre))
+
+
+def huella(valor):
+    return sha256(valor.encode()).hexdigest()
+
+
+def desde_cookie(request, db):
+    valor = request.cookies.get("__Host-uba")
+    if not valor:
+        return None
+    sesion = db.get(SesionWeb, huella(valor))
+    if sesion and sesion.vence > time.time():
+        usuario = db.get(Usuario, sesion.nombre)
+        if usuario and usuario.activo:
+            return usuario

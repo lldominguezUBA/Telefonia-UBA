@@ -54,8 +54,8 @@ de 32000 + 200N. Usá las mismas variables en ambas terminales.
 | Rol | Alcance inicial |
 | --- | --- |
 | superadmin | Todas las sedes, usuarios, simulación, troncales, catálogo y reglas entre sedes |
-| admin_sede | Inventario local y perfiles de salida de sus equipos |
-| tecnico | Internos, equipos y configuración local, sin cambiar perfiles de salida |
+| admin_sede | Consulta de métricas, equipos e internos de sus sedes |
+| tecnico | Alias anterior de admin_sede, con los mismos permisos de consulta |
 | operador | Consulta de inventario y estado en sus sedes |
 | auditor | Consulta global, incluida la auditoría, sin gestión de cuentas |
 | usuario | Solo su MAC dentro del alcance asignado. Edita No molestar y horarios |
@@ -280,7 +280,7 @@ La prueba no usa troncales externas ni comprueba firmware o audio de equipos fí
 
 ## Alta y edición de teléfonos
 
-Abrí /telefonos/alta en la API local. Elegí modelo y fabricante, ingresá la MAC,
+Abrí / en la API local e ingresá como administrador general. Elegí modelo y fabricante, ingresá la MAC,
 seleccioná la sede y uno de sus internos activos. Los campos descripción
 administrativa y texto de pantalla se guardan por MAC en textos_telefono.
 La sede se obtiene del interno. El cambio de textos conserva los permisos y
@@ -425,7 +425,7 @@ No se validó aún la aplicación física. Referencia de [Cisco MPP](https://www
 ## Historial de llamadas por interno
 
 GET /internos/{numero}/llamadas devuelve llamadas terminadas, ordenadas de
-más reciente a más antigua. Pueden consultarlas superadmin, auditor y admin_sede
+más reciente a más antigua. Pueden consultarlas superadmin y auditor
 dentro de su alcance. El historial pertenece al número, incluso tras la baja o
 reasignación del interno. El rol usuario no lo hereda al recibir un teléfono.
 
@@ -547,3 +547,80 @@ La prueba usa SIP y RTP sin cifrar. No la expongas a Internet ni a producción.
    No afecta llamadas en curso. Retirá también la clave al borrar una MAC.
    Para comprobar el eco automáticamente con una cuenta de software usá
    `.venv/bin/python laboratorio/probar_eco.py`. No ejecuta pruebas físicas.
+
+### Acceso web con cuenta UBA
+
+La portada está en `/`. El servicio usa Microsoft Entra ID mediante MSAL y
+el flujo de código con PKCE. El formulario de Microsoft recibe la contraseña.
+La aplicación guarda el intento durante un máximo de 10 minutos de validez
+y genera una sesión propia de 8 horas. El próximo inicio limpia filas vencidas.
+La sesión usa una cookie Secure y HttpOnly. Salir cierra solamente Telefonía.
+
+1. En el directorio de la UBA registrá una aplicación de tipo **Web** para
+   cuentas de esta organización. Registrá la URL HTTPS exacta de retorno.
+   El proxy debe conservar Host y comunicar el esquema HTTPS a Uvicorn
+   desde una IP de proxy de confianza. Evitá registrar cuerpos del callback.
+2. Configurá las variables de la API en el entorno privado de despliegue.
+   `ENTRA_TENANT_ID` es el ID de directorio, `ENTRA_CLIENT_ID` el ID de aplicación,
+   `ENTRA_CLIENT_SECRET` el valor del secreto y `ENTRA_REDIRECT_URI` la URL
+   completa, por ejemplo `https://telefonia.example.org/auth/microsoft/callback`.
+   No publiques el secreto en Git ni lo incluyas en el frontend.
+3. Al iniciar, la API agrega las tablas de identidades, intentos y sesiones.
+   Conservá una cuenta administrativa local para gestionar los vínculos.
+   Creá el usuario con `POST /usuarios` si todavía no existe y definí su rol
+   y alcance. Buscá en Entra el ID de objeto **del usuario** en el directorio UBA.
+4. Como superadmin vinculá otra cuenta mediante el siguiente ejemplo.
+   curl solicita la clave administrativa por consola.
+
+```bash
+curl --user admin --request PUT "$API/usuarios/$USUARIO/microsoft" \
+  --header 'Content-Type: application/json' --data "{\"oid\":\"$OID\"}"
+```
+
+El vínculo deshabilita Basic para esa cuenta. Repetir el PUT con otro ID
+reasigna la identidad y revoca sus sesiones. Para suspender el acceso usá
+`PUT /usuarios/{nombre}` con el rol y alcance completos y `activo=false`.
+Los permisos se consultan en la base en cada pedido. Una baja solo en Entra
+puede dejar vigente la sesión local hasta su vencimiento.
+
+- `GET /auth/sesion` informa si hay configuración y devuelve la cuenta vigente.
+- `GET /auth/microsoft` inicia el acceso. Microsoft vuelve por
+  `POST /auth/microsoft/callback` con form_post.
+- `POST /auth/salir` invalida la sesión. Las escrituras con cookie requieren
+  el encabezado `X-UBA: 1` y el mismo origen.
+- El alta por pasos requiere superadmin e internos activos.
+  `/telefonos/alta` redirige a la portada institucional.
+
+Para probar instalá `backend/requirements-test.txt` y ejecutá
+`python -m unittest -q` desde backend. Las pruebas simulan Microsoft y usan SQLite.
+
+### Usuarios y permisos
+
+El administrador general abre **Usuarios y permisos** en el menú izquierdo.
+Puede preparar una cuenta con correo UBA en minúsculas (hasta 64 caracteres),
+cambiar su rol y alcance, suspenderla y vincular su identidad de Microsoft.
+Guardar el correo no envía una invitación ni habilita el ingreso por sí solo.
+Para vincular, volvé a abrir la cuenta e ingresá el ID de objeto de Entra.
+La cuenta propia queda fuera de edición. Usá otro administrador para vincularla.
+
+- **Administrador general** administra todas las sedes y delega permisos.
+- **Auditor** consulta información global y auditoría.
+- **Administrador de sede**, **técnico** y **operador** tienen alcance por sede
+  y, opcionalmente, por bloque. El operador tiene acceso de consulta.
+- **Usuario** requiere la MAC del equipo asignado.
+
+Solo el administrador general puede consultar `GET /accesos` y crear con
+`POST /accesos` (mismo cuerpo que `POST /usuarios`, con correo UBA como
+nombre y sin clave en la respuesta). La edición usa `PUT /usuarios/{nombre}`.
+Los cambios se registran en la auditoría.
+
+La interfaz ofrece dos roles para altas nuevas. **Administrador general** tiene
+control total y **Administrador de sede** consulta métricas agregadas, teléfonos
+e internos de su alcance. Las cuentas técnico existentes tienen los mismos
+permisos de lectura que administrador de sede. Los demás roles históricos
+se conservan para compatibilidad. El acceso web inicia en `/` con Microsoft.
+Para pruebas aisladas sin Entra, `UBA_ACCESO_LOCAL=1` habilita el formulario
+de laboratorio únicamente en loopback, con la clave local de la API.
+Usar localhost en un navegador que admita cookies Secure sobre loopback.
+
+Guía de pruebas para [Entra ID y dos teléfonos físicos](laboratorio/PILOTO.md).

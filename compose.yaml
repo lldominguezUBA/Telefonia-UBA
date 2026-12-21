@@ -16,6 +16,10 @@ services:
     build: ./backend
     environment:
       PGHOST: db
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      ENTRA_CLIENT_SECRET: ${ENTRA_CLIENT_SECRET:-}
+      ENTRA_REDIRECT_URI: ${ENTRA_REDIRECT_URI:-}
       CDR_TOKEN: ${CDR_TOKEN:-}
       FS_TOKEN: ${FS_TOKEN:-}
       SIP_DOMINIO: ${SIP_DOMINIO:-}

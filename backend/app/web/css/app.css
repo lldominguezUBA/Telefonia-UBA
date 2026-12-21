@@ -1,0 +1,117 @@
+/* Estilos compartidos de las páginas web (tablero y actas), sobre marca.css. */
+:root { --radio: 2px; --sombra: 0 1px 2px rgba(29,37,84,.06), 0 4px 16px rgba(29,37,84,.06);
+        --naranja: #f7a600; --fondo: #eef0f5;
+        /* Azul institucional fijo: barra, pie, botón primario y texto sobre fondos claros fijos.
+           --uba-azul, en cambio, es el color del texto y se invierte en modo oscuro. */
+        --azul-marca: #1d2554;
+        --boton: var(--azul-marca); --boton-texto: var(--uba-blanco);
+        --boton-hover: var(--uba-amarillo); --boton-hover-texto: var(--azul-marca);
+        --boton2: var(--uba-amarillo); --boton2-texto: var(--azul-marca); --boton2-borde: var(--uba-amarillo);
+        --boton2-hover: var(--azul-marca); --boton2-hover-texto: var(--uba-blanco); }
+
+/* --- Modo oscuro: sigue al sistema operativo salvo que se elija con el botón ☾/☀ ----------
+   Solo para la web (los PDF y los mails no incluyen este archivo). Derivado del azul institucional. */
+:root[data-tema="oscuro"] {
+    --uba-azul: #e6eaf6;          /* en oscuro, "azul" es el color del texto */
+    --uba-tinta: #e6eaf6;
+    --uba-texto-suave: #a8b1d3;
+    --uba-papel: #171d43;
+    --uba-papel-alt: #1f2652;
+    --uba-linea: #2c3566;
+    --fondo: #0e1230;
+    --sombra: 0 1px 2px rgba(0,0,0,.45), 0 4px 16px rgba(0,0,0,.3);
+    color-scheme: dark;
+    /* Botones: el azul no se distingue sobre fondo oscuro; el primario pasa a amarillo */
+    --boton: var(--uba-amarillo); --boton-texto: var(--azul-marca);
+    --boton-hover: var(--uba-blanco); --boton-hover-texto: var(--azul-marca);
+    --boton2: transparent; --boton2-texto: var(--uba-amarillo); --boton2-borde: var(--uba-amarillo);
+    --boton2-hover: var(--uba-amarillo); --boton2-hover-texto: var(--azul-marca);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) {
+        --uba-azul: #e6eaf6;          /* en oscuro, "azul" es el color del texto */
+        --uba-tinta: #e6eaf6;
+        --uba-texto-suave: #a8b1d3;
+        --uba-papel: #171d43;
+        --uba-papel-alt: #1f2652;
+        --uba-linea: #2c3566;
+        --fondo: #0e1230;
+        --sombra: 0 1px 2px rgba(0,0,0,.45), 0 4px 16px rgba(0,0,0,.3);
+        color-scheme: dark;
+        /* Botones: el azul no se distingue sobre fondo oscuro; el primario pasa a amarillo */
+        --boton: var(--uba-amarillo); --boton-texto: var(--azul-marca);
+        --boton-hover: var(--uba-blanco); --boton-hover-texto: var(--azul-marca);
+        --boton2: transparent; --boton2-texto: var(--uba-amarillo); --boton2-borde: var(--uba-amarillo);
+        --boton2-hover: var(--uba-amarillo); --boton2-hover-texto: var(--azul-marca);
+    }
+}
+/* Elementos que cambian según el modo (logo de la tarjeta de ingreso, ícono del botón) */
+.solo-oscuro { display: none; }
+:root[data-tema="oscuro"] .solo-oscuro { display: inline; }
+:root[data-tema="oscuro"] .solo-claro { display: none; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) .solo-oscuro { display: inline; }
+    :root:not([data-tema="claro"]) .solo-claro { display: none; }
+}
+* { box-sizing: border-box; }
+body { background: var(--fondo); font-size: 14px; line-height: 1.5; }
+/* El pie queda abajo aunque la página sea corta */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; width: 100%; align-content: start; }
+a { color: var(--uba-azul); }
+
+/* --- Barra superior ------------------------------------------------------- */
+.barra { position: sticky; top: 0; z-index: 10; background: var(--azul-marca); color: var(--uba-blanco);
+         border-bottom: 3px solid var(--uba-amarillo); padding: 10px 24px; min-height: 58px;
+         display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.barra .marca { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+.barra .marca-logo { height: 28px; }
+.barra .titulo { font-weight: 700; font-size: 15px; line-height: 1.25; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.25); }
+.barra .subtitulo { display: block; font-weight: 400; font-size: 10.5px; color: var(--uba-azul-claro); }
+.tarjeta { background: var(--uba-papel); border-radius: var(--radio); box-shadow: var(--sombra); overflow: hidden; }
+.tarjeta > h2 { margin: 0; padding: 14px 20px 10px; font-size: 13px; letter-spacing: .5px; border: 0; }
+.tarjeta > h2 .suave { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.cuerpo { padding: 0 20px 18px; }
+
+.chip { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+        padding: 2px 8px; border-radius: var(--radio); }
+.chip.arenales { background: var(--uba-amarillo-suave); color: var(--azul-marca); }
+.chip.uba { background: var(--uba-rojo); color: var(--uba-blanco); }
+.chip.enlace { background: var(--uba-azul-claro); color: var(--azul-marca); }
+.chip.sin { background: var(--uba-papel-alt); color: var(--uba-texto-suave); }
+.barra .volver { color: var(--uba-blanco); text-decoration: none; font-size: 12px; font-weight: 700;
+                 border: 1px solid rgba(255,255,255,.35); border-radius: var(--radio); padding: 6px 12px; }
+.barra .volver:hover { background: rgba(255,255,255,.12); }
+/* Botones de marca: primario azul (hover amarillo); secundario amarillo (hover azul) */
+.boton { font-family: var(--uba-fuente); font-weight: 700; font-size: 14px; border: 0; border-radius: var(--radio);
+         padding: 12px 18px; background: var(--boton); color: var(--boton-texto); cursor: pointer;
+         text-decoration: none; display: inline-block; text-align: center;
+         transition: background-color 150ms ease, color 150ms ease; }
+.boton:hover { background: var(--boton-hover); color: var(--boton-hover-texto); }
+.boton.secundario { background: var(--boton2); color: var(--boton2-texto); box-shadow: inset 0 0 0 1px var(--boton2-borde); }
+.boton.secundario:hover { background: var(--boton2-hover); color: var(--boton2-hover-texto); }
+/* --- Usuario en la barra ------------------------------------------------------ */
+.usuario { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.usuario .enlace-barra { color: var(--uba-blanco); font-weight: 700; text-decoration: none; }
+.usuario .enlace-barra:hover { text-decoration: underline; }
+.usuario .nombre { color: var(--uba-azul-claro); }
+.usuario .rol { font-size: 11px; background: rgba(255,255,255,.15); padding: 2px 8px; border-radius: var(--radio); }
+.usuario button { font-family: var(--uba-fuente); font-size: 12px; font-weight: 700; color: var(--uba-blanco);
+                  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: var(--radio);
+                  padding: 5px 10px; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.usuario button:hover, .boton-tema:hover { background: var(--uba-amarillo); border-color: var(--uba-amarillo); color: var(--azul-marca); }
+/* --- Pie: azul como la barra, con la línea amarilla hacia adentro ------------ */
+.pie { background: var(--azul-marca); color: rgba(255,255,255,.55); border-top: 3px solid var(--uba-amarillo);
+       text-align: center; font-size: 11px; line-height: 1.6; padding: 12px 16px; margin-top: 28px; }
+.pie a { color: var(--uba-blanco); }
+/* Botón de modo claro/oscuro (carácter Unicode, sin bibliotecas de íconos) */
+.boton-tema { font-family: var(--uba-fuente); font-size: 14px; line-height: 1; color: var(--uba-blanco);
+              background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: var(--radio);
+              cursor: pointer; transition: background-color 150ms ease, color 150ms ease;
+              /* Tamaño fijo: ☾ y ☀ no miden lo mismo y el botón movía toda la barra al cambiar de modo */
+              width: 32px; height: 30px; padding: 0; flex: none;
+              display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 560px) {
+    .barra { padding: 10px 14px; }
+    .barra .titulo { display: none; }
+}

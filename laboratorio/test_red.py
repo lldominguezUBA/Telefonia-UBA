@@ -36,3 +36,25 @@ class Red(unittest.TestCase):
             cambiar(ruta, mac, True)
             self.assertEqual(archivo.read_text(), "{}")
             self.assertTrue(clave != cambiar(ruta, mac, False))
+
+
+class Piloto(unittest.TestCase):
+    def test_activar_y_revertir_error(self):
+        import json
+        from unittest.mock import patch
+        from uuid import uuid4
+        from entra import activar, PUERTO
+        datos = [str(uuid4()) for _ in range(4)]
+        usuario = dict(nombre="prueba@uba.ar", activo=True, oid=None)
+        with tempfile.TemporaryDirectory() as tmp, patch("entra.api") as api, patch("entra.autorizada"), patch("entra.urlopen") as abrir:
+            carpeta = Path(tmp)
+            (carpeta / "red.json").write_text(json.dumps(dict(api=PUERTO)))
+            api.side_effect = [[usuario], {"configurado": False}, [usuario], {"configurado": True}]
+            with self.assertRaises(ValueError):
+                activar(carpeta, usuario["nombre"], *datos)
+            archivo = carpeta / "entra.json"
+            self.assertFalse(archivo.exists())
+            abrir.return_value.__enter__.return_value.read.return_value = json.dumps(dict(oid=datos[2]))
+            activar(carpeta, usuario["nombre"], *datos)
+            self.assertEqual(archivo.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(json.loads(archivo.read_text())["ENTRA_CLIENT_ID"], datos[1])

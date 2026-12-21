@@ -317,6 +317,9 @@ class Inventario(unittest.TestCase):
         self.assertEqual(self.pedir("GET", ruta, 200)["pantalla"], "Guardia")
         self.pedir("DELETE", "/dispositivos/" + mac, 204)
         self.pedir("GET", ruta, 404)
+        self.pedir("DELETE", "/telefonos/" + otra, 204)
+        self.pedir("GET", "/dispositivos/" + otra, 404)
+        self.pedir("GET", "/internos/" + numero, 200)
 
     def test_horarios_y_no_molestar(self):
         from datetime import datetime
@@ -503,10 +506,14 @@ class Inventario(unittest.TestCase):
         self.pedir("GET", "/internos/" + fuera, 403)
         self.pedir("GET", "/sedes/" + fuera + "/internos", 403)
         self.pedir("GET", "/telefonos/" + otra, 404)
-        self.pedir("DELETE", "/dispositivos/" + otra, 404)
+        self.pedir("DELETE", "/dispositivos/" + otra, 403)
+        self.pedir("DELETE", "/telefonos/" + mac, 403)
         self.pedir("POST", "/internos", 403, dict(numero="52851001", nombre="Ajeno"))
         self.pedir("PUT", "/dispositivos/" + mac, 403, dict(
             fabricante="Lab", modelo="SIP", interno=fuera))
+        self.pedir("PUT", "/internos/" + n, 403, dict(nombre="Nuevo"))
+        self.pedir("PUT", "/dispositivos/" + mac + "/perfil", 403, dict(nivel="nacional"))
+        self.cuenta = self.admin
         self.pedir("PUT", "/internos/" + n, 200, dict(nombre="Nuevo"))
         self.pedir("PUT", "/dispositivos/" + mac + "/perfil", 200, dict(nivel="nacional"))
         cuenta("tecnico", sedes=[n])
@@ -524,7 +531,7 @@ class Inventario(unittest.TestCase):
         eventos = self.pedir("GET", "/auditoria", 200)
         self.assertNotIn(token, json.dumps(eventos))
         self.assertNotIn("resumen", json.dumps(eventos))
-        edicion = next(e for e in eventos if e["usuario"] == "admin_sede" and e["recurso"] == "/internos/{numero}")
+        edicion = next(e for e in eventos if e["usuario"] == "admin" and e["recurso"] == "/internos/{numero}")
         self.assertEqual(edicion["registros"][0]["campos"]["nombre"], dict(antes="Inicial", despues="Nuevo"))
         self.cuenta = self.admin
         self.pedir("PUT", "/usuarios/admin", 409, dict(rol="auditor"))
@@ -583,7 +590,7 @@ class Inventario(unittest.TestCase):
         self.assertEqual(recibida["atendio"], asistente)
         self.assertEqual(recibida["espera_ms"], 2000)
         self.assertEqual(recibida["conversacion_ms"], 3000)
-        for rol, codigo in [("admin_sede", 200), ("tecnico", 403), ("operador", 403)]:
+        for rol, codigo in [("admin_sede", 403), ("tecnico", 403), ("operador", 403)]:
             self.cuenta = self.admin
             cuenta = self.pedir("POST", "/usuarios", 201, dict(nombre=rol, rol=rol, sedes=[origen]))
             self.cuenta = rol + ":" + cuenta["clave"]

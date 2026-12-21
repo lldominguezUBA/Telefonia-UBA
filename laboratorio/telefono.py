@@ -9,6 +9,7 @@ import secrets
 from tempfile import NamedTemporaryFile
 
 from iniciar import api, PUERTO
+from ipaddress import IPv4Address
 
 
 def cambiar(carpeta, mac, revocar):
@@ -47,6 +48,11 @@ def iniciar():
     if not os.isatty(1):
         parser.error("La clave se muestra solo en una terminal interactiva privada")
     equipo = api("/telefonos/" + mac)
+    if os.getenv("LAB_SOLO_FISICOS") == "1":
+        if IPv4Address(red["ip"]).is_loopback:
+            parser.error("El servidor SIP debe tener una IP accesible desde los teléfonos")
+        if equipo["fabricante"] == "Lab":
+            parser.error("Seleccioná la MAC física registrada en el inventario")
     if not equipo["interno"]:
         parser.error("Asigná un interno antes de habilitar la cuenta")
     interno = api("/internos/" + equipo["interno"])

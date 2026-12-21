@@ -1,0 +1,6 @@
+/* Fuentes servidas desde el propio sitio (no usar Google Fonts). */
+@font-face{font-family:"Bitter";src:url("../fonts/Bitter-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Bitter";src:url("../fonts/Bitter-Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Bitter";src:url("../fonts/Bitter-Bold.ttf") format("truetype");font-weight:600 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Bitter";src:url("../fonts/Bitter-Black.ttf") format("truetype");font-weight:800 900;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("../fonts/IBMPlexMono-Regular.ttf") format("truetype");font-weight:400 500;font-display:swap}

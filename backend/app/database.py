@@ -168,3 +168,24 @@ class MiembroCaptura(Base):
     codigo: Mapped[str] = mapped_column(String(32))
     __table_args__ = (ForeignKeyConstraint(["sede", "codigo"],
                       ["grupos_captura.sede", "grupos_captura.codigo"], ondelete="CASCADE"),)
+
+
+class IdentidadMicrosoft(Base):
+    __tablename__ = "identidades_microsoft"
+    nombre: Mapped[str] = mapped_column(ForeignKey("usuarios_admin.nombre"), primary_key=True)
+    tenant: Mapped[str] = mapped_column(String(36))
+    oid: Mapped[str] = mapped_column(String(36), unique=True)
+
+
+class SesionWeb(Base):
+    __tablename__ = "sesiones_web"
+    resumen: Mapped[str] = mapped_column(String(64), primary_key=True)
+    nombre: Mapped[str] = mapped_column(ForeignKey("usuarios_admin.nombre"), index=True)
+    vence: Mapped[int] = mapped_column(BigInteger)
+
+
+class Intento(Base):
+    __tablename__ = "intentos_microsoft"
+    resumen: Mapped[str] = mapped_column(String(64), primary_key=True)
+    flujo: Mapped[dict] = mapped_column(JSON)
+    vence: Mapped[int] = mapped_column(BigInteger)

@@ -6,11 +6,14 @@ import time
 
 from iniciar import EQUIPOS, api
 from probar import Cliente, llamar
+from verificar_par import verificar
 
 
-def probar():
+def probar(invertir=False):
     claves = json.loads((Path(os.environ["LAB_DIR"]) / "claves.json").read_text())
     a, b = [Cliente(mac, claves[mac]) for mac in list(EQUIPOS)[:2]]
+    if invertir:
+        a, b = b, a
     origen, destino = EQUIPOS[a.usuario], EQUIPOS[b.usuario]
     extension = api(f"/internos/{destino}")["extension"]
     assert len(extension) == 5 and api(f"/internos/{extension}")["numero"] == destino
@@ -20,6 +23,7 @@ def probar():
     for cliente in (a, b):
         cliente.iniciar()
     try:
+        verificar(a.usuario, b.usuario)
         llamar(a, b, marcado=extension)
     finally:
         for cliente in (a, b):
@@ -42,3 +46,4 @@ def probar():
 
 if __name__ == "__main__":
     probar()
+    probar(invertir=True)

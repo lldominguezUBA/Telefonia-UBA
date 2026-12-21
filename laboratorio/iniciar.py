@@ -1,6 +1,7 @@
 """Levanta una API y una instancia de FreeSWITCH exclusivas de laboratorio."""
 import base64
 import json
+import re
 import os
 from pathlib import Path
 import secrets
@@ -57,12 +58,35 @@ def iniciar():
         nombre = "uba_sip_secretaria"
     if INSTANCIA:
         nombre = f"uba_sip_lab_{INSTANCIA}"
+    origen = os.getenv("LAB_ORIGEN")
+    if origen:
+        nombre = os.getenv("PGDATABASE", "")
+        if not re.fullmatch(r"uba_sip_lab_[0-9]+", nombre):
+            sys.exit("Solo se reutilizan bases locales de laboratorio numeradas")
+        anterior = Path(origen).resolve()
+        if anterior.stat().st_mode & 0o077 or anterior.stat().st_uid != os.getuid():
+            sys.exit("El laboratorio anterior debe ser privado y del usuario actual")
     if os.getenv("PGDATABASE") != nombre or not os.getenv("PGHOST", "").startswith("/"):
         sys.exit(f"Usá una base local exclusiva {nombre} con PGHOST de socket Unix")
     carpeta = Path(os.environ["LAB_DIR"]).resolve()
     os.umask(0o077)
     carpeta.mkdir(mode=0o700)
-    claves = {mac: secrets.token_hex(32) for mac in EQUIPOS}
+    # Las pruebas físicas solo habilitan las MAC elegidas explícitamente.
+    fisicos = os.getenv("LAB_SOLO_FISICOS") == "1"
+    claves = {} if fisicos else {mac: secrets.token_hex(32) for mac in EQUIPOS}
+    if fisicos and os.getenv("LAB_PREPARADO"):
+        fuente = Path(os.environ["LAB_PREPARADO"]).resolve()
+        for ruta in (fuente, fuente / "equipos.json", fuente / "claves.json"):
+            if ruta.is_symlink() or ruta.stat().st_uid != os.getuid() or ruta.stat().st_mode & 0o077:
+                sys.exit("El inventario SIP debe ser privado")
+        equipos = json.loads((fuente / "equipos.json").read_text())
+        claves = json.loads((fuente / "claves.json").read_text())
+        if (not isinstance(equipos, dict) or not isinstance(claves, dict)
+                or set(equipos.values()) != set(claves) or len(equipos) != len(claves)
+                or any(not re.fullmatch("[A-F0-9]{12}", m) or not re.fullmatch("[a-f0-9]{64}", c)
+                       for m, c in claves.items())):
+            sys.exit("Inventario SIP inválido")
+        (carpeta / "equipos.json").write_text(json.dumps(equipos))
     token = secrets.token_hex(32)
     cdr_token = secrets.token_hex(32)
     (carpeta / "claves.json").write_text(json.dumps(claves))
@@ -72,14 +96,24 @@ def iniciar():
     (carpeta / "freeswitch.xml").write_text(plantilla.replace("TOKEN_LOCAL", token).replace("TOKEN_CDR", cdr_token))
     with psycopg.connect("") as db:
         print("PostgreSQL", db.execute("SHOW server_version").fetchone()[0], flush=True)
-        if db.execute("SELECT to_regclass('internos')").fetchone()[0]:
+        if origen and not fisicos:
+            for mac, numero in EQUIPOS.items():
+                if not db.execute("SELECT 1 FROM dispositivos JOIN internos ON interno=numero "
+                                  "WHERE mac=%s AND numero=%s AND activo AND fabricante='Lab'",
+                                  (mac, numero)).fetchone():
+                    sys.exit("Los equipos de prueba no coinciden con la base elegida")
+        elif not origen and db.execute("SELECT to_regclass('internos')").fetchone()[0]:
             sys.exit("Se requiere una base de laboratorio vacía")
     env = dict(os.environ, FS_CORE_DB=str(carpeta / "db/core.db"),
                CDR_TOKEN=cdr_token, SOFIA_DB=str(carpeta / "db/sofia_reg_internal.db"),
                SOFIA_PID=str(carpeta / "run/freeswitch.pid"), SIP_DOMINIO=IP_SIP, FS_TOKEN=token,
                SIP_CLAVES_ARCHIVO=str(carpeta / "claves.json"), SIP_ECO_LAB="1")
-    with (carpeta / "admin.key").open("x") as archivo:
-        subprocess.run([sys.executable, "-m", "app.inicializar"], cwd=BASE.parent / "backend",
+    env["ENTRA_ARCHIVO"] = str(carpeta / "entra.json")
+    if origen:
+        (carpeta / "admin.key").write_bytes((anterior / "admin.key").read_bytes())
+    else:
+        with (carpeta / "admin.key").open("x") as archivo:
+            subprocess.run([sys.executable, "-m", "app.inicializar"], cwd=BASE.parent / "backend",
                        env=env, stdout=archivo, check=True)
     app = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app",
                             "--host", "127.0.0.1", "--port", PUERTO],
@@ -96,9 +130,17 @@ def iniciar():
                 continue
         else:
             sys.exit("La API no respondió")
-        for mac, numero in EQUIPOS.items():
-            api("/internos", dict(numero=numero, nombre="Prueba " + numero))
-            api("/dispositivos", dict(mac=mac, fabricante="Lab", modelo="SIP", interno=numero))
+        if origen and api("/yo")["rol"] != "superadmin":
+            sys.exit("El administrador de laboratorio no coincide")
+        if fisicos:
+            for mac in claves:
+                ficha = api("/telefonos/" + mac)
+                if ficha["modelo"] != "4018" or not ficha["interno"] or not api("/internos/" + ficha["interno"])["activo"]:
+                    sys.exit("Verificá los equipos preparados")
+        if not origen and not fisicos:
+            for mac, numero in EQUIPOS.items():
+                api("/internos", dict(numero=numero, nombre="Prueba " + numero))
+                api("/dispositivos", dict(mac=mac, fabricante="Lab", modelo="SIP", interno=numero))
         args = [os.getenv("FS_BIN", "freeswitch"), "-nf", "-nonat", "-np", "-base", str(carpeta),
                 "-conf", str(carpeta), "-mod", os.environ["FS_MOD"]]
         for sub in ("log", "run", "db", "temp", "certs"):

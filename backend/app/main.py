@@ -1,3 +1,5 @@
+from fastapi.staticfiles import StaticFiles
+from .web_uba import router as web, WEB
 import asyncio
 import os
 from contextlib import asynccontextmanager, suppress
@@ -36,6 +38,8 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Telefonía UBA", lifespan=lifespan, dependencies=[Depends(proteger)])
+app.mount("/static", StaticFiles(directory=WEB), name="static")
+app.include_router(web)
 app.include_router(acceso)
 app.include_router(historial)
 app.include_router(funciones)

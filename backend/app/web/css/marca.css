@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Marca .UBA — estilos compartidos por la web, los PDF y los mails.
+   Fuente: "Manual de Marca .UBA" (Código UBA, Título 9, Cap. E, art. 404:
+   uso obligatorio). Paleta institucional y tipografía Bitter, págs. 26-29.
+
+   Reglas que respeta este archivo:
+   - La paleta institucional es la dominante; el resto es acento.
+   - Única tipografía: Bitter (Black títulos y números, Bold subtítulos,
+     Regular textos, Light/Italic destacados).
+   - Sin contrastes bajos: textos siempre en azul o tinta sobre claro, o
+     blanco sobre azul.
+   ========================================================================== */
+
+:root {
+    /* Paleta institucional (manual, pág. 26) */
+    --uba-azul: #1d2554;          /* PANTONE 288 C */
+    --uba-azul-medio: #91bde1;    /* PANTONE 278 C */
+    --uba-azul-claro: #bdd7ed;    /* PANTONE 278 C 60% */
+    --uba-amarillo: #f7a600;      /* PANTONE 1235 C */
+    --uba-amarillo-suave: #fccd8e;/* PANTONE 7401 C */
+    --uba-blanco: #ffffff;
+
+    /* Acentos de la paleta personalizada (manual, pág. 27), solo para ESTADOS (al aire / caída).
+       Excepción acordada a la regla "solo paleta institucional" del plugin uba-brand: en un monitor
+       el color comunica el estado de un vistazo (decisión del 2026-10-05). */
+    --uba-rojo: #ef4230;          /* PANTONE 032 C */
+    --uba-verde: #6bbf3a;         /* PANTONE 360 C: solo como fondo, con texto azul */
+
+    /* Neutros derivados del azul institucional para fondos y líneas */
+    --uba-tinta: #1d2554;
+    --uba-texto-suave: #4a5070;
+    --uba-linea: #d8dbe4;
+    --uba-papel: #ffffff;
+    --uba-papel-alt: #f4f5f8;
+
+    --uba-fuente: 'Bitter', Georgia, serif;
+    --uba-fuente-mono: 'IBM Plex Mono', 'DejaVu Sans Mono', 'Courier New', monospace;
+}
+
+body {
+    font-family: var(--uba-fuente);
+    font-weight: 400;
+    color: var(--uba-tinta);
+    background: var(--uba-papel);
+    margin: 0;
+}
+
+/* --- Encabezado: barra azul con la marca --------------------------------- */
+.encabezado {
+    background: var(--uba-azul);
+    color: var(--uba-blanco);
+    border-bottom: 4px solid var(--uba-amarillo);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+}
+.encabezado-sub { display: block; font-weight: 400; font-size: 8.5px; letter-spacing: 0; text-transform: none;
+                 color: var(--uba-azul-claro); margin-top: 2px; text-align: right; }
+.encabezado-sistema {
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--uba-azul-claro);
+}
+.marca-logo { height: 26px; display: block; }
+.marca-texto { font-weight: 900; font-size: 26px; letter-spacing: -.5px; color: var(--uba-blanco); }
+
+/* --- Títulos: Bitter Black en mayúsculas, interlínea 120% ---------------- */
+h1, h2, h3 { font-family: var(--uba-fuente); color: var(--uba-azul); line-height: 1.2; }
+h1 { font-weight: 900; font-size: 22px; text-transform: uppercase; margin: 0 0 6px; }
+h2 {
+    font-weight: 900; font-size: 15px; text-transform: uppercase;
+    border-bottom: 2px solid var(--uba-amarillo);
+    padding-bottom: 5px; margin: 26px 0 12px;
+}
+h3 { font-weight: 700; font-size: 13px; margin: 14px 0 6px; }
+
+.meta {
+    font-weight: 300; font-size: 11px; letter-spacing: .6px;
+    text-transform: uppercase; color: var(--uba-texto-suave); margin: 18px 0;
+}
+.suave { color: var(--uba-texto-suave); }
+.numero { font-weight: 900; }            /* Fechas, horas y cifras: Bitter Black */
+
+/* --- Indicadores --------------------------------------------------------- */
+.stat-row { display: table; width: 100%; border-spacing: 10px 0; margin-left: -10px; }
+.stat-tile {
+    display: table-cell; width: 50%;
+    background: var(--uba-papel); border: 1px solid var(--uba-linea);
+    border-top: 3px solid var(--uba-amarillo); padding: 12px 14px;
+}
+.stat-value { font-weight: 900; font-size: 26px; color: var(--uba-azul); line-height: 1.2; }
+.stat-value.danger { color: var(--uba-rojo); }
+.stat-label {
+    font-weight: 700; font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: .4px; color: var(--uba-azul); margin-top: 4px;
+}
+.stat-detalle { font-size: 10px; color: var(--uba-texto-suave); margin-top: 3px; }
+
+/* --- Tablas -------------------------------------------------------------- */
+table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+th {
+    text-align: left; padding: 8px 10px; background: var(--uba-azul); color: var(--uba-blanco);
+    font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: .3px;
+}
+td { padding: 8px 10px; border-bottom: 1px solid var(--uba-linea); }
+tr { page-break-inside: avoid; }
+.row-alt { background: var(--uba-papel-alt); }
+
+/* Tabla clave/valor (actas e informes) */
+.ficha th { background: none; color: var(--uba-texto-suave); width: 38%; font-weight: 400; border-bottom: 1px solid var(--uba-linea); }
+.ficha td { font-weight: 700; }
+
+/* --- Estados ------------------------------------------------------------- */
+.badge {
+    display: inline-block; padding: 2px 8px; border-radius: 2px;
+    font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+}
+.badge-ok { background: var(--uba-verde); color: var(--uba-azul); }
+.badge-down { background: var(--uba-rojo); color: var(--uba-blanco); }
+.alerta { color: var(--uba-rojo); font-weight: 700; }
+
+/* --- Bloques de texto ---------------------------------------------------- */
+.nota {
+    margin-top: 10px; padding: 10px 14px; background: var(--uba-papel-alt);
+    border-left: 3px solid var(--uba-amarillo); font-size: 10.5px; color: var(--uba-texto-suave);
+}
+.nota strong { color: var(--uba-azul); }
+.nota-ok { border-left-color: var(--uba-azul-medio); }
+
+/* Evidencia técnica (logs): IBM Plex Mono, la tipografía de código del sistema .UBA */
+.evidencia {
+    font-family: var(--uba-fuente-mono); font-weight: 400; font-size: 8px; line-height: 1.45;
+    background: var(--uba-papel-alt); border: 1px solid var(--uba-linea);
+    padding: 10px 12px; white-space: pre-wrap; word-break: break-word; margin: 0;
+}
+
+.texto { font-size: 12.5px; line-height: 1.6; }
