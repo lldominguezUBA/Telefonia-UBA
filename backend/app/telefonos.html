@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teléfonos · Telefonía UBA</title>
+<style>
+*{box-sizing:border-box}body{background:#edf3f6;color:#132d42;font:16px/1.5 system-ui;margin:0}
+main{max-width:720px;margin:5vh auto;padding:20px}header{font-weight:700;color:#126976;letter-spacing:2px;font-size:13px}
+h1{margin:6px 0 22px;font-size:32px}form{background:white;padding:clamp(18px,4vw,36px);border:1px solid #d7e3ea;border-radius:14px}
+label{display:block;font-weight:600;margin-bottom:16px}input,select,textarea,button{font:inherit;padding:10px 12px;border-radius:7px;border:1px solid #9cafbd}
+input,select,textarea{display:block;width:100%;margin-top:5px;background:white;color:inherit}textarea{resize:vertical}
+button{cursor:pointer;background:#095769;color:white;font-weight:600;border:none}button:disabled{opacity:.5;cursor:default}
+nav{display:flex;gap:6px;margin-bottom:18px}nav button[aria-pressed=false]{background:transparent;color:#345366}
+small{font-weight:400;display:block;color:#526878;margin-top:4px}output{display:block;margin-top:14px;color:#12604b;font-weight:600}
+output.error{color:#a72520}hr{border:0;border-top:1px solid #e1e9ee;margin:24px 0}
+</style>
+<main>
+<header>UBA · TELEFONÍA IP</header>
+<h1>Teléfonos</h1>
+<nav><button id="nuevo" aria-pressed="true">Alta de teléfono</button><button id="editar" aria-pressed="false">Editar textos</button></nav>
+<form id="f">
+<div id="catalogo"><label>Modelo<select id="modelo" required><option value="">Elegí fabricante y modelo</option></select><small id="nota"></small></label></div>
+<label>Dirección MAC<input id="mac" placeholder="02:00:00:00:00:03" maxlength="17" required autocomplete="off"></label>
+<button type="button" id="buscar" hidden>Buscar teléfono</button>
+<div id="ubicacion">
+<label>Sede<select id="sede" required><option value="">Elegí una sede</option></select></label>
+<label>Interno<select id="interno" required disabled><option value="">Primero elegí la sede</option></select></label>
+</div>
+<div id="textos">
+<hr>
+<strong id="resumen"></strong>
+<label>Descripción administrativa<textarea id="descripcion" rows="2" maxlength="250" placeholder="Recepción, planta baja"></textarea></label>
+<label>Texto de pantalla<input id="pantalla" maxlength="100" placeholder="Recepción UBA">
+<small>Se guarda para el aprovisionamiento. La pantalla física depende del modelo y firmware.</small></label>
+<button id="guardar">Registrar teléfono</button>
+</div>
+<output role="status" id="estado"></output>
+</form>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let edicion=false, actual='', version=0
+function aviso(texto,error=false){$('estado').textContent=texto;$('estado').className=error?'error':''}
+async function api(url,method='GET',datos){
+ const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)})
+ const d=await r.json()
+ if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Revisá los datos y el formato de la MAC.')
+ return d
+}
+function modo(editar){
+ version++;edicion=editar;actual='';$('f').reset();aviso('')
+ $('editar').setAttribute('aria-pressed',editar);$('nuevo').setAttribute('aria-pressed',!editar)
+ $('catalogo').hidden=$('ubicacion').hidden=$('modelo').disabled=$('sede').disabled=editar
+ $('interno').disabled=true;$('buscar').hidden=!editar;$('textos').hidden=editar
+ $('guardar').textContent=editar?'Guardar cambios':'Registrar teléfono'
+ $('resumen').textContent=$('nota').textContent=''
+}
+$('nuevo').onclick=()=>modo(false);$('editar').onclick=()=>modo(true)
+async function cargar(){
+ const [catalogo,sedes]=await Promise.all([api('/modelos'),api('/sedes')])
+ for(const [marca,lista] of Object.entries(catalogo)){
+  for(const [modelo,nota] of Object.entries(lista)){
+   const op=new Option(marca+' '+modelo,JSON.stringify([marca,modelo]))
+   op.dataset.nota=nota;$('modelo').add(op)
+  }
+ }
+ for(const s of sedes){
+  const nombres=[...new Set(s.bloques.map(b=>b.dependencia))].join(' / ')
+  $('sede').add(new Option(nombres+' · '+s.direccion,s.id))
+ }
+}
+$('modelo').onchange=()=>{$('nota').textContent=$('modelo').selectedOptions[0].dataset.nota||''}
+$('sede').onchange=async()=>{
+ const v=++version,id=$('sede').value,lista=$('interno')
+ lista.disabled=true;lista.replaceChildren(new Option('Elegí un interno',''));aviso('')
+ if(!id)return
+ try{
+  for(let inicio=0;;inicio+=200){
+   const filas=await api('/sedes/'+id+'/internos?limite=200&inicio='+inicio)
+   if(v!==version)return
+   for(const i of filas)if(i.activo)lista.add(new Option(i.extension+' · '+i.nombre,i.numero))
+   if(filas.length<200)break
+  }
+  lista.disabled=lista.length===1
+  if(lista.disabled)aviso('Esta sede aún no tiene internos activos. Dalo de alta antes de asignar el teléfono.',true)
+ }catch(e){aviso(e.message,true)}
+}
+$('mac').oninput=()=>{if(edicion){version++;actual='';$('textos').hidden=true;aviso('')}}
+$('buscar').onclick=async()=>{
+ const v=++version
+ if(!$('mac').reportValidity())return
+ try{
+  const d=await api('/telefonos/'+encodeURIComponent($('mac').value.trim()))
+  if(v!==version)return
+  actual=d.mac;$('textos').hidden=false;aviso('')
+  $('resumen').textContent=d.fabricante+' '+d.modelo+' · '+(d.interno||'Sin interno')
+  $('descripcion').value=d.descripcion;$('pantalla').value=d.pantalla
+ }catch(e){aviso(e.message,true)}
+}
+$('f').onsubmit=async e=>{
+ e.preventDefault()
+ if(edicion&&!actual)return $('buscar').click()
+ if(!edicion&&!$('interno').value)return aviso('Elegí un interno activo.',true)
+ const datos={descripcion:$('descripcion').value,pantalla:$('pantalla').value}
+ if(!edicion){
+  const [fabricante,modelo]=JSON.parse($('modelo').value)
+  Object.assign(datos,{fabricante,modelo,mac:$('mac').value.trim(),sede:$('sede').value,interno:$('interno').value})
+ }
+ $('guardar').disabled=true
+ try{
+  const d=await api(edicion?'/telefonos/'+actual:'/telefonos',edicion?'PATCH':'POST',datos)
+  if(!edicion)modo(false)
+  aviso('Datos guardados para '+d.mac+'.')
+ }catch(e){aviso(e.message,true)}finally{$('guardar').disabled=false}
+}
+cargar().catch(e=>aviso(e.message,true))
+</script>
+</html>

@@ -1,0 +1,24 @@
+.env
+.venv/
+
+__pycache__/
+*.pyc
+
+# Entorno local, llaves y datos de laboratorio
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+*.key
+*.pem
+*.p12
+*.pfx
+claves.json
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.dump
+*.sql
+*.xlsx

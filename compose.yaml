@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: telefonia
+      POSTGRES_DB: telefonia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta la clave de PostgreSQL}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "telefonia", "-d", "telefonia"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./backend
+    environment:
+      PGHOST: db
+      CDR_TOKEN: ${CDR_TOKEN:-}
+      FS_TOKEN: ${FS_TOKEN:-}
+      SIP_DOMINIO: ${SIP_DOMINIO:-}
+      SIP_CLAVES: ${SIP_CLAVES:-}
+      PGUSER: telefonia
+      PGDATABASE: telefonia
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta la clave de PostgreSQL}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+  perfiles:
+    profiles: ["mpp"]
+    build: ./backend
+    command: ["uvicorn", "app.aprovisionamiento:app", "--host", "0.0.0.0", "--port", "8443",
+              "--no-proxy-headers", "--ssl-keyfile", "/tls/key.pem", "--ssl-certfile", "/tls/cert.pem"]
+    environment:
+      PGHOST: db
+      PGUSER: telefonia
+      PGDATABASE: telefonia
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Falta la clave de PostgreSQL}
+      SIP_DOMINIO: ${SIP_DOMINIO:-}
+      SIP_CLAVES: ${SIP_CLAVES:-}
+      MPP_EQUIPOS: ${MPP_EQUIPOS:-}
+    volumes:
+      - type: bind
+        source: ${MPP_TLS_DIR:-/etc/telefonia-uba/tls}
+        target: /tls
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "${MPP_IP:-127.0.0.1}:8443:8443"
+volumes:
+  datos:

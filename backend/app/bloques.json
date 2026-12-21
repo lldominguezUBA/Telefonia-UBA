@@ -1,0 +1,555 @@
+[
+  {
+    "dependencia": "Facultad de Ingeniería",
+    "direccion": "Av. Las Heras 2214",
+    "inicio": "52850200",
+    "fin": "52850349",
+    "lineas": 150
+  },
+  {
+    "dependencia": "Facultad de Ingeniería",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Pabellón Industrias)",
+    "inicio": "52850350",
+    "fin": "52850399",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Facultad de Ingeniería",
+    "direccion": "Paseo Colón 850",
+    "inicio": "52850400",
+    "fin": "52850999",
+    "lineas": 600
+  },
+  {
+    "dependencia": "Hospital de clínicas",
+    "direccion": "Hospital de Clínicas “José de San Martín”",
+    "inicio": "52851000",
+    "fin": "52852499",
+    "lineas": 1500
+  },
+  {
+    "dependencia": "Facultad de Medicina",
+    "direccion": "Marcelo T. de Alvear 2202 - Edificio Salud Pública",
+    "inicio": "52852600",
+    "fin": "52852699",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Facultad de Medicina",
+    "direccion": "Escuela de Patología - Salud Mental) / Uriburu 950",
+    "inicio": "52852700",
+    "fin": "52852749",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Facultad de Medicina",
+    "direccion": "Marcelo T. de Alvear 2270 - Inst. de Invest. Cardiológicas Taquini",
+    "inicio": "52852750",
+    "fin": "52852799",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Facultad de Medicina",
+    "direccion": "Paraguay 2155",
+    "inicio": "52852800",
+    "fin": "52853799",
+    "lineas": 1000
+  },
+  {
+    "dependencia": "Facultad de Medicina",
+    "direccion": "Paraguay 2201 - Edificio Costa Buero",
+    "inicio": "52853800",
+    "fin": "52853849",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Facultad de Medicina",
+    "direccion": "Av. Vélez Sarfield 405",
+    "inicio": "52853850",
+    "fin": "52853899",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Instituto de Tisioneumonología “Prof. Raúl Vacarezza”",
+    "direccion": "Av. Vélez Sarfield 405",
+    "inicio": "52853900",
+    "fin": "52854099",
+    "lineas": 200
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "Ramos Mejía 841 CF",
+    "inicio": "52854150",
+    "fin": "52854299",
+    "lineas": 150
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Pabellón 3)",
+    "inicio": "52854300",
+    "fin": "52854319",
+    "lineas": 20
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "San Martín 4453",
+    "inicio": "52854320",
+    "fin": "52854339",
+    "lineas": 20
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "Púan 470",
+    "inicio": "52854340",
+    "fin": "52854359",
+    "lineas": 20
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "Av. Montes de Oca 1220",
+    "inicio": "52854400",
+    "fin": "52854449",
+    "lineas": 50
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "Eva Perón y Güemes (Avellaneda)",
+    "inicio": "52854450",
+    "fin": "52854499",
+    "lineas": 50
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "Holmberg 2614",
+    "inicio": "52854500",
+    "fin": "52854549",
+    "lineas": 50
+  },
+  {
+    "dependencia": "CBC",
+    "direccion": "Córdoba 2001 (Martinez)",
+    "inicio": "52854550",
+    "fin": "52854599",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Corrientes 2038 - Centro Cultural Rector Ricardo Rojas",
+    "inicio": "52854700",
+    "fin": "52854849",
+    "lineas": 150
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "San Martin 638",
+    "inicio": "52854850",
+    "fin": "52854999",
+    "lineas": 150
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Viamonte 430",
+    "inicio": "52855000",
+    "fin": "52855599",
+    "lineas": 600
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Ayacucho 1245 - Internacionales y Centros",
+    "inicio": "52855600",
+    "fin": "52855699",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Hidalgo 1067 Dirección de Salud y Asistencia Social",
+    "inicio": "52855700",
+    "fin": "52855749",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Viamonte 577",
+    "inicio": "52855750",
+    "fin": "52855819",
+    "lineas": 70
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Paraguay 2215 (suministros y deposito)",
+    "inicio": "52855820",
+    "fin": "52855839",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Marcelo T. de Alvear 2142 - Piso 18 - CCC.",
+    "inicio": "52855840",
+    "fin": "52855879",
+    "lineas": 40
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Intendencia (ICU))",
+    "inicio": "52855880",
+    "fin": "52855899",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Paraguay 2155",
+    "inicio": "52855900",
+    "fin": "52855949",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Arenales 1371 - Radio UBA",
+    "inicio": "52855950",
+    "fin": "52855999",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Dirección de Deportes)",
+    "inicio": "52856000",
+    "fin": "52856049",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Uriburu 860",
+    "inicio": "52856050",
+    "fin": "52856149",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Uriburu 950",
+    "inicio": "52856150",
+    "fin": "52856349",
+    "lineas": 200
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Villa Langostura - Pcia de Neuquén - Inacayal",
+    "inicio": "52856350",
+    "fin": "52856379",
+    "lineas": 30
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Av. Córdoba 2351",
+    "inicio": "52856380",
+    "fin": "52856399",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Av. Las Heras 2214",
+    "inicio": "52856400",
+    "fin": "52856419",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "San Martin 4453",
+    "inicio": "52856420",
+    "fin": "52856439",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Córdoba 2001 (Martinez)",
+    "inicio": "52856440",
+    "fin": "52856459",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Rectorado y Consejo Superior",
+    "direccion": "Eva Perón y Güemes (Avellaneda)",
+    "inicio": "52856460",
+    "fin": "52856479",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad Ciencias Económicas",
+    "direccion": "Av. Córdoba 2122 / Av. Córdoba 2122 – Anexo nuevo.",
+    "inicio": "52856500",
+    "fin": "52857299",
+    "lineas": 800
+  },
+  {
+    "dependencia": "Facultad Ciencias Económicas",
+    "direccion": "Eva Perón y Güemes (Avellaneda)",
+    "inicio": "52857300",
+    "fin": "52857319",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad Ciencias Económicas",
+    "direccion": "Córdoba 2001 (Martinez)",
+    "inicio": "52857320",
+    "fin": "52857339",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad Ciencias Económicas",
+    "direccion": "San Martin 4453",
+    "inicio": "52857340",
+    "fin": "52857349",
+    "lineas": 10
+  },
+  {
+    "dependencia": "Facultad de Ciencias Exactas y Naturales",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Pabellon 1)",
+    "inicio": "52857400",
+    "fin": "52857799",
+    "lineas": 400
+  },
+  {
+    "dependencia": "Facultad de Ciencias Exactas y Naturales",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (inst. Astronomía y Física)",
+    "inicio": "52857800",
+    "fin": "52857899",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Facultad de Ciencias Exactas y Naturales",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Inst. Ge. Cronologia)",
+    "inicio": "52857900",
+    "fin": "52857999",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Facultad de Ciencias Exactas y Naturales",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Pabellón 2)",
+    "inicio": "52858000",
+    "fin": "52858999",
+    "lineas": 1000
+  },
+  {
+    "dependencia": "Facultad de Ciencias Exactas y Naturales",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Pabellón Industrias)",
+    "inicio": "52859000",
+    "fin": "52859049",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Facultad de Ciencias Exactas y Naturales",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Bioterio)",
+    "inicio": "52859050",
+    "fin": "52859069",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad de Arquitectura, Diseño y Urbanismo",
+    "direccion": "Ricardo Guiraldes - Ciudad Universitaria (Pabellón 3)",
+    "inicio": "52859200",
+    "fin": "52859699",
+    "lineas": 500
+  },
+  {
+    "dependencia": "Facultad de Agronomía",
+    "direccion": "San Martín 4453",
+    "inicio": "52870000",
+    "fin": "52870999",
+    "lineas": 1000
+  },
+  {
+    "dependencia": "Facultad de Agronomía",
+    "direccion": "José Cubas 3866 – Escuela de Floricultura",
+    "inicio": "52871000",
+    "fin": "52871019",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad de Agronomía",
+    "direccion": "Habana 3866 – Escuela de Floricultura",
+    "inicio": "52871020",
+    "fin": "52871039",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Colegio Nacional Buenos Aires",
+    "direccion": "Bolívar 263 CF",
+    "inicio": "52871040",
+    "fin": "52871199",
+    "lineas": 160
+  },
+  {
+    "dependencia": "Escuela Superior De Comercio “Carlos Pellegrini”",
+    "direccion": "Marcelo T. de Alvear 1851 (CF)",
+    "inicio": "52871200",
+    "fin": "52871349",
+    "lineas": 150
+  },
+  {
+    "dependencia": "Facultad de Ciencia Sociales / Instituto Gino Germani",
+    "direccion": "Uriburu 950",
+    "inicio": "52871450",
+    "fin": "52871499",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Facultad de Ciencia Sociales / Instituto Gino Germani",
+    "direccion": "Marcelo T. de Alvear 2230",
+    "inicio": "52871500",
+    "fin": "52871699",
+    "lineas": 200
+  },
+  {
+    "dependencia": "Facultad de Ciencia Sociales / Instituto Gino Germani",
+    "direccion": "Santiago del Estero 1029 CF",
+    "inicio": "52871700",
+    "fin": "52871899",
+    "lineas": 200
+  },
+  {
+    "dependencia": "Facultad de Ciencia Veterinaria",
+    "direccion": "Chorroarin 280",
+    "inicio": "52872000",
+    "fin": "52872499",
+    "lineas": 500
+  },
+  {
+    "dependencia": "Facultad de Ciencia Veterinaria",
+    "direccion": "Av. San Martín 5285 (Cátedras de Patología y Parasitología)",
+    "inicio": "52872500",
+    "fin": "52872519",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad de Filosofía y Letras",
+    "direccion": "25 de mayo 221",
+    "inicio": "52872600",
+    "fin": "52872699",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Facultad de Filosofía y Letras",
+    "direccion": "Púan 470",
+    "inicio": "52872700",
+    "fin": "52873049",
+    "lineas": 350
+  },
+  {
+    "dependencia": "Facultad de Filosofía y Letras",
+    "direccion": "J.B. Ambrosetti – Moreno 350",
+    "inicio": "52873050",
+    "fin": "52873099",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Facultad de Filosofía y Letras",
+    "direccion": "Belgrano 445 - Tilcara - Jujuy",
+    "inicio": "52873100",
+    "fin": "52873119",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad de Psicología",
+    "direccion": "Independencia 3065",
+    "inicio": "52873200",
+    "fin": "52873299",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Facultad de Psicología",
+    "direccion": "Hipólito Irigoyen 3238/46",
+    "inicio": "52873300",
+    "fin": "52873599",
+    "lineas": 300
+  },
+  {
+    "dependencia": "Facultad de Psicología",
+    "direccion": "Eva Perón y Güemes (Avellaneda)",
+    "inicio": "52873600",
+    "fin": "52873619",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad de Psicología",
+    "direccion": "Córdoba 2001 (Martinez)",
+    "inicio": "52873620",
+    "fin": "52873639",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Facultad de Psicología",
+    "direccion": "Hidalgo 1067 Dirección de Salud y Asistencia Social",
+    "inicio": "52873640",
+    "fin": "52873659",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Instituto de Investigaciones Médica “Alfredo Lanari”",
+    "direccion": "Av. Combatiente de Malvinas 3150",
+    "inicio": "52873700",
+    "fin": "52874099",
+    "lineas": 400
+  },
+  {
+    "dependencia": "Facultad de Farmacia y Bioquímica",
+    "direccion": "Paraguay 2155",
+    "inicio": "52874100",
+    "fin": "52874199",
+    "lineas": 100
+  },
+  {
+    "dependencia": "Facultad de Farmacia y Bioquímica",
+    "direccion": "Junín 954",
+    "inicio": "52874200",
+    "fin": "52875049",
+    "lineas": 850
+  },
+  {
+    "dependencia": "Facultad de Farmacia y Bioquímica",
+    "direccion": "Av. Córdoba 2351",
+    "inicio": "52875050",
+    "fin": "52875099",
+    "lineas": 50
+  },
+  {
+    "dependencia": "Instituto de Oncología “Ángel Roffo”",
+    "direccion": "Av. San Martin 5481",
+    "inicio": "52875200",
+    "fin": "52875699",
+    "lineas": 500
+  },
+  {
+    "dependencia": "Dosuba",
+    "direccion": "Uriburu 860",
+    "inicio": "52875700",
+    "fin": "52875899",
+    "lineas": 200
+  },
+  {
+    "dependencia": "Facultad de Odontología",
+    "direccion": "Marcelo T. de Alvear 2142",
+    "inicio": "52876000",
+    "fin": "52876699",
+    "lineas": 700
+  },
+  {
+    "dependencia": "Facultad de Derecho",
+    "direccion": "Av. Pte Figueroa Alcorta 2263",
+    "inicio": "52876700",
+    "fin": "52877179",
+    "lineas": 480
+  },
+  {
+    "dependencia": "Facultad de Derecho",
+    "direccion": "Talcahuano 550 – Piso 8",
+    "inicio": "52877180",
+    "fin": "52877199",
+    "lineas": 20
+  },
+  {
+    "dependencia": "Escuela de Lugano",
+    "direccion": "Av. Fernández de la Cruz 5430",
+    "inicio": "52877250",
+    "fin": "52877399",
+    "lineas": 150
+  }
+]

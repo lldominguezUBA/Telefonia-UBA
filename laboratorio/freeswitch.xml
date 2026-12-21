@@ -1,0 +1,54 @@
+<document type="freeswitch/xml">
+  <section name="configuration">
+    <configuration name="switch.conf"><settings>
+      <param name="rtp-start-port" value="32000"/>
+      <param name="rtp-end-port" value="32100"/>
+    </settings></configuration>
+    <configuration name="modules.conf"><modules>
+      <load module="mod_console"/>
+      <load module="mod_commands"/>
+      <load module="mod_dptools"/>
+      <load module="mod_dialplan_xml"/>
+      <load module="mod_xml_curl"/>
+      <load module="mod_json_cdr"/>
+      <load module="mod_sofia"/>
+    </modules></configuration>
+    <configuration name="console.conf"><settings><param name="loglevel" value="info"/></settings></configuration>
+    <configuration name="xml_curl.conf"><bindings><binding name="uba">
+      <param name="gateway-url" value="http://127.0.0.1:8013/freeswitch/xml" bindings="directory|dialplan"/>
+      <param name="gateway-credentials" value="fs:TOKEN_LOCAL"/>
+      <param name="auth-scheme" value="basic"/>
+    </binding></bindings></configuration>
+    <configuration name="json_cdr.conf"><settings>
+      <param name="url" value="http://127.0.0.1:8013/freeswitch/cdr"/>
+      <param name="cred" value="cdr:TOKEN_CDR"/>
+      <param name="auth-scheme" value="basic"/>
+      <param name="encode" value="false"/>
+      <param name="encode-values" value="false"/>
+      <param name="log-b-leg" value="false"/>
+      <param name="retries" value="2"/>
+      <param name="delay" value="1"/>
+      <param name="log-errors-to-disk" value="true"/>
+    </settings></configuration>
+    <configuration name="sofia.conf"><profiles><profile name="internal"><settings>
+      <param name="sip-ip" value="127.0.0.1"/>
+      <param name="rtp-ip" value="127.0.0.1"/>
+      <param name="sip-port" value="15060"/>
+      <param name="dialplan" value="XML"/>
+      <param name="context" value="uba"/>
+      <param name="auth-calls" value="true"/>
+      <param name="disable-transfer" value="true"/>
+      <param name="manual-redirect" value="true"/>
+      <param name="auth-all-packets" value="false"/>
+      <param name="challenge-realm" value="127.0.0.1"/>
+      <param name="force-register-domain" value="127.0.0.1"/>
+      <param name="force-register-db-domain" value="127.0.0.1"/>
+      <param name="inbound-codec-prefs" value="PCMU,PCMA"/>
+      <param name="outbound-codec-prefs" value="PCMU,PCMA"/>
+      <param name="disable-transcoding" value="true"/>
+      <param name="manage-presence" value="false"/>
+    </settings></profile></profiles></configuration>
+  </section>
+  <section name="directory"/>
+  <section name="dialplan"/>
+</document>
