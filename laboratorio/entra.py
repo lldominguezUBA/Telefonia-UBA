@@ -18,7 +18,8 @@ def activar(carpeta, cuenta, tenant, cliente, oid, secreto):
     destino = carpeta / "entra.json"
     if not secreto or destino.exists() or destino.is_symlink():
         raise ValueError("Falta el secreto o ya existe una configuración de Entra")
-    if carpeta.stat().st_mode & 0o077 or carpeta.stat().st_uid != os.getuid():
+    from permisos import privado
+    if not privado(carpeta):
         raise ValueError("El directorio del laboratorio debe ser privado")
     if json.loads((carpeta / "red.json").read_text())["api"] != PUERTO:
         raise ValueError("LAB_DIR y LAB_INSTANCIA no coinciden")

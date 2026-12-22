@@ -624,3 +624,59 @@ de laboratorio únicamente en loopback, con la clave local de la API.
 Usar localhost en un navegador que admita cookies Secure sobre loopback.
 
 Guía de pruebas para [Entra ID y dos teléfonos físicos](laboratorio/PILOTO.md).
+
+## Desarrollo nativo en Windows 11
+
+Usar Python 3.12 con .venv en la raiz del repositorio y PostgreSQL 16
+para Windows en ..\Telefonia-Entorno\pgsql (bin, lib y share).
+Desde PowerShell en la raiz, con las dependencias de backend/requirements-test.txt
+instaladas en .venv, ejecutar:
+
+    .\.venv\Scripts\python.exe windows.py api
+
+El iniciador crea la base local en el primer uso y arranca PostgreSQL
+en 127.0.0.1:55432 si hace falta. Guarda datos y claves en
+..\Telefonia-Entorno\privado fuera del repositorio. No compartir esa carpeta.
+Abrir http://127.0.0.1:8000/docs y verificar /salud.
+Ctrl+C detiene la API en la consola. PostgreSQL sigue activo.
+Para crear el primer administrador, ejecutar una sola vez en una consola privada
+y guardar la clave que aparece en pantalla.
+
+    .\.venv\Scripts\python.exe windows.py admin
+
+Pruebas locales sin llamadas reales:
+
+    .\.venv\Scripts\python.exe -m unittest discover -s backend
+    .\.venv\Scripts\python.exe -m unittest discover -s laboratorio
+
+Este iniciador no arranca FreeSWITCH. En Windows, SOFIA_PID deja el estado
+sin determinar porque la consulta de procesos del laboratorio es POSIX.
+
+## Panel React
+
+El panel de http://127.0.0.1:8000/ usa React 19 y TypeScript. FastAPI sirve
+el HTML y los recursos compilados desde backend/app/web. Node solo se usa
+para desarrollar y compilar. El panel conserva las sesiones y rutas de la API.
+La autenticacion depende de la configuracion del servidor.
+
+En esta PC, para habilitar Node en la sesion de PowerShell:
+
+    $env:Path="D:\Telefonia-Entorno\node-v22.24.0-win-x64;"+$env:Path
+
+Desde frontend, con Node 22.12 o superior de la rama 22:
+
+    npm ci
+    npm run build
+
+Para recompilar al guardar, ejecutar npm run dev y recargar la pagina de
+FastAPI. Editar los componentes en frontend/src y conservar en Git el HTML
+generado y su paquete en backend/app/web/react junto con el codigo fuente.
+Los estilos institucionales se mantienen en backend/app/web.
+
+Con FastAPI activo en el puerto 8000 y Microsoft Edge instalado, npm test
+ejecuta Playwright. Las operaciones administrativas usan respuestas simuladas.
+
+El iniciador windows.py api habilita el ingreso local por defecto en
+http://127.0.0.1:8000/ si Entra no esta configurado. Para deshabilitarlo,
+definir UBA_ACCESO_LOCAL=0 antes del arranque. La cuenta inicial es admin.
+Guardar la clave en un gestor privado. No volver a inicializar si ya existe.

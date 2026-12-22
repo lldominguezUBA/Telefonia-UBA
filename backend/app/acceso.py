@@ -148,7 +148,8 @@ def autorizado(u, ruta, metodo):
         return metodo == "GET" and ruta in LECTURA | {
             "/auditoria", "/troncales", "/troncales/{gateway}", "/secretarias", "/secretarias/{jefe}"}
     if u.rol == "usuario":
-        return (ruta == "/telefonos/{mac}/configuracion" and metodo in ("GET", "PATCH")
+        return (ruta == "/monitoreo/sedes" and metodo == "GET"
+                or ruta == "/telefonos/{mac}/configuracion" and metodo in ("GET", "PATCH")
                 or ruta in ("/telefonos/{mac}", "/telefonos/{mac}/estado") and metodo == "GET")
     return u.rol == "operador" and metodo == "GET" and ruta in LECTURA
 

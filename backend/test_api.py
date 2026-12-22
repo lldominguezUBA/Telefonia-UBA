@@ -3,7 +3,7 @@ import secrets
 from unittest.mock import patch
 from urllib.parse import urlencode
 from xml.etree.ElementTree import fromstring
-import uvloop
+import asyncio
 import json
 import unittest
 
@@ -57,9 +57,23 @@ class Inventario(unittest.TestCase):
         self.cuenta = self.admin
 
     def pedir(self, metodo, ruta, estado, datos=None):
-        codigo, cuerpo = uvloop.run(solicitar(metodo, ruta, datos, cuenta=None if ruta == "/freeswitch/xml" else self.cuenta))
+        codigo, cuerpo = asyncio.run(solicitar(metodo, ruta, datos, cuenta=None if ruta == "/freeswitch/xml" else self.cuenta))
         self.assertEqual(codigo, estado, cuerpo)
         return cuerpo
+
+    def test_reasignacion_inventario(self):
+        origen, destino = "52850200", "52851000"
+        mac = "020000000003"
+        for n in (origen, destino):
+            self.pedir("POST", "/internos", 201, dict(numero=n, nombre="Prueba"))
+        modelo = dict(modelo="7821", fabricante="Cisco")
+        self.pedir("POST", "/telefonos", 201, dict(modelo, mac=mac, sede=origen,
+                   interno=origen, descripcion="Mesa", pantalla="Recepción"))
+        self.pedir("PUT", "/dispositivos/" + mac, 200, dict(modelo, interno=destino))
+        ficha = self.pedir("GET", "/telefonos/" + mac, 200)
+        self.assertEqual(ficha, dict(modelo, mac=mac, interno=destino, sede=destino,
+                                    descripcion="Mesa", pantalla="Recepción"))
+        self.assertTrue(self.pedir("GET", "/internos/" + origen, 200)["activo"])
 
     def test_inventario(self):
         self.pedir("GET", "/salud", 200)
@@ -102,7 +116,7 @@ class Inventario(unittest.TestCase):
                     interno="52850201" if modelo == "4018" else "52851000"))
 
         def consulta(datos):
-            estado, doc = uvloop.run(solicitar("POST", "/freeswitch/xml", datos, token))
+            estado, doc = asyncio.run(solicitar("POST", "/freeswitch/xml", datos, token))
             self.assertEqual(estado, 200)
             return doc
 
@@ -266,7 +280,7 @@ class Inventario(unittest.TestCase):
             campos = {"section": "dialplan", "Caller-Context": "uba_entrada",
                       "Caller-Destination-Number": numero, "Caller-Caller-ID-Number": exterior,
                       "variable_sip_gateway_name": "salida_nacional"}
-            estado, doc = uvloop.run(solicitar("POST", "/freeswitch/xml", campos, token))
+            estado, doc = asyncio.run(solicitar("POST", "/freeswitch/xml", campos, token))
             self.assertEqual(estado, 200)
             puente = doc.find(".//action[@application='bridge']").get("data")
             self.assertIn(mac, puente)
@@ -372,7 +386,8 @@ class Inventario(unittest.TestCase):
         mac = "02A000000001"
         self.pedir("POST", "/dispositivos", 201, dict(fabricante="Lab", modelo="SIP", mac=mac))
         self.assertIsNone(version("Cisco 7821"))
-        with TemporaryDirectory() as carpeta, patch.dict("os.environ", SOFIA_DB=carpeta+"/sofia.db",
+        carpeta = self.enterContext(TemporaryDirectory())
+        with patch.dict("os.environ", SOFIA_DB=carpeta+"/sofia.db",
                                                         SIP_DOMINIO="lab.invalid", SOFIA_PID=""):
             def estado():
                 return self.pedir("GET", "/estados", 200)[0]
@@ -389,6 +404,11 @@ class Inventario(unittest.TestCase):
             con.commit()
             recordar()
             self.assertEqual(estado()["firmware_informado"], "2.5")
+            self.assertIsNone(estado()["ip"])
+            con.execute("ALTER TABLE sip_registrations ADD COLUMN network_ip TEXT")
+            con.execute("UPDATE sip_registrations SET network_ip='192.0.2.7'")
+            con.commit()
+            self.assertEqual(estado()["ip"], "192.0.2.7")
             con.execute("DELETE FROM sip_registrations")
             con.commit()
             self.assertEqual(estado()["ultimo_firmware"], "2.5")
@@ -461,18 +481,18 @@ class Inventario(unittest.TestCase):
 
         with patch.dict("os.environ", SIP_DOMINIO="lab.invalid", SIP_CLAVES=json.dumps({mac: clave}),
                         MPP_EQUIPOS=json.dumps({mac: ficha})):
-            uvloop.run(descargar(403, esquema="http"))
-            uvloop.run(descargar(403, secreto=secrets.token_hex(32)))
-            uvloop.run(descargar(409))
+            asyncio.run(descargar(403, esquema="http"))
+            asyncio.run(descargar(403, secreto=secrets.token_hex(32)))
+            asyncio.run(descargar(409))
             cfg = f"/telefonos/{mac}/configuracion"
             boton = dict(posicion=2, funcion="marcacion_rapida", etiqueta="Jefe", destino="52851000")
             self.pedir("PATCH", cfg, 200, dict(firmware_manual="lab", botones=[boton]))
-            xml = uvloop.run(descargar(200))
+            xml = asyncio.run(descargar(200))
             self.assertEqual(xml.findtext("Display_Name_1_"), "A & B")
             self.assertTrue(xml.findtext("Password_1_") == clave)
             self.assertIn("52851000", xml.findtext("Extended_Function_2_"))
             self.pedir("PATCH", cfg, 200, dict(botones=[dict(boton, posicion=3)]))
-            uvloop.run(descargar(409))
+            asyncio.run(descargar(409))
 
     def test_roles_y_auditoria(self):
         n, fuera = "52850200", "52851000"
@@ -619,6 +639,7 @@ class Inventario(unittest.TestCase):
                 "app.monitoreo.registros", return_value={macs[0]: ("", 0)}):
             resumen = self.pedir("GET", "/monitoreo/sedes", 200)
             self.assertEqual(resumen["simultaneas_unicas"], 2)
+            self.assertEqual(sum(resumen["estados"].values()), 2)
             detalle = self.pedir("GET", ruta, 200)
             self.assertEqual(detalle["en_conversacion"], 1)
             self.assertEqual(detalle["timbrando"], 1)
@@ -626,6 +647,16 @@ class Inventario(unittest.TestCase):
             self.assertEqual(detalle["sin_registro"], 1)
             self.assertEqual(detalle["llamadas"][0]["receptores"], [otra])
             self.assertEqual(detalle["llamadas"][1]["internos_locales"], [origen, vecino])
+            local_user = self.pedir("POST", "/usuarios", 201, dict(
+                nombre="local", rol="usuario", mac=macs[0], sedes=[origen]))
+            self.cuenta = "local:" + local_user["clave"]
+            alcance = self.pedir("GET", f"/monitoreo/sedes?sedes={origen},{otra}", 200)
+            self.assertEqual([r["sede"] for r in alcance["sedes"]], [origen])
+            self.assertEqual(alcance["sedes"][0]["internos"], 2)
+            self.assertNotIn("llamadas", alcance["sedes"][0])
+            self.assertEqual(self.pedir("GET", f"/monitoreo/sedes?sedes={otra}", 200)["sedes"], [])
+            self.pedir("GET", ruta, 403)
+            self.cuenta = self.admin
             usuario = self.pedir("POST", "/usuarios", 201, dict(nombre="oper", rol="operador",
                                     sedes=[origen], bloques=[origen]))
             self.cuenta = "oper:" + usuario["clave"]
@@ -678,7 +709,7 @@ class Inventario(unittest.TestCase):
             datos = {"section": "dialplan", "Caller-Context": "uba",
                      "Caller-Destination-Number": "51000", "variable_sip_auth_username": "020000000000",
                      "variable_sip_auth_realm": "lab.invalid", "variable_sip_authorized": "true"}
-            estado, doc = uvloop.run(solicitar("POST", "/freeswitch/xml", datos, token))
+            estado, doc = asyncio.run(solicitar("POST", "/freeswitch/xml", datos, token))
             self.assertEqual(estado, 200)
             acciones = [a.get("data") for a in doc.findall(".//action")]
             self.assertIn("uba_destino=52851000", acciones)
@@ -701,7 +732,7 @@ class Inventario(unittest.TestCase):
                  "variable_sip_auth_realm": "lab.invalid", "variable_sip_authorized": "true"}
 
         def accion():
-            estado, doc = uvloop.run(solicitar("POST", "/freeswitch/xml", datos, token))
+            estado, doc = asyncio.run(solicitar("POST", "/freeswitch/xml", datos, token))
             self.assertEqual(estado, 200)
             return doc.findall(".//action")[-1].get("application")
 

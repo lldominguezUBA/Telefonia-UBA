@@ -1,127 +1,15 @@
 <!doctype html>
 <html lang="es-AR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Telefonía IP · Universidad de Buenos Aires</title>
-<link rel="stylesheet" href="/static/css/fuentes.css">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Telefonía IP · Universidad de Buenos Aires</title>
+    <script type="module" crossorigin src="/static/react/index-DGW6xlxe.js"></script>
+  <link rel="stylesheet" href="/static/css/fuentes.css">
 <link rel="stylesheet" href="/static/css/marca.css">
 <link rel="stylesheet" href="/static/css/app.css">
-<link rel="stylesheet" href="/static/telefonia.css">
-<script defer src="/static/panel.js"></script>
-<script defer src="/static/vistas.js"></script>
-<script defer src="/static/accesos.js"></script>
-</head>
-<body>
-<header class="barra">
-<button id="desplegar" aria-label="Menú principal" aria-expanded="true" aria-controls="lateral" hidden>☰</button>
-<div class="marca"><img class="marca-logo" src="/static/img/uba-logo-fondo-oscuro.png" alt="UBA">
-<span class="titulo">Telefonía IP<span class="subtitulo">Subsecretaría de Transformación Digital y Modernización</span></span></div>
-<button id="tema" class="boton-tema" aria-label="Cambiar tema">☾</button>
-<button id="salir" hidden>Salir</button>
-</header>
-<main>
-<section id="ingreso">
-<div class="portada"><span>UNIVERSIDAD DE BUENOS AIRES</span><h1>Telefonía IP</h1>
-<p>Administración de teléfonos e internos por sede</p></div>
-<div class="acceso"><h2>Iniciar sesión</h2>
-<p>Usá la cuenta UBA con la que entrás a Outlook.</p>
-<button id="microsoft" disabled><i aria-hidden="true"></i>Ingresar con Outlook</button>
-<p id="mensaje" role="status">Consultando el acceso…</p>
-<details id="lab" hidden><summary>Acceso de laboratorio</summary>
-<form id="local">
-<label>Cuenta de prueba<input id="login" autocomplete="username" required></label>
-<label>Clave local<input type="password" id="clave" autocomplete="current-password" required></label>
-<small>Usá la clave de laboratorio. Nunca ingreses tu contraseña de Outlook acá.</small>
-<button>Ingresar al laboratorio</button><output id="errorLocal"></output>
-</form></details></div>
-</section>
-<section id="panel" hidden>
-<aside id="lateral"><b id="nombre"></b><p id="rol"></p>
-<nav id="menu" hidden>
-<small>CONSULTAS</small>
-<button id="metricas">Métricas por sede</button>
-<button id="telefonos">Teléfonos</button>
-<button id="internos">Internos</button>
-<small id="gestion">ADMINISTRACIÓN</small><button id="nuevo">Alta de teléfono</button>
-<button id="editar">Editar textos</button><button id="permisos" hidden>Usuarios y permisos</button></nav>
-<ol id="progreso" hidden><li>Modelo</li><li>Dirección MAC</li><li>Sede e interno</li><li>Descripción y pantalla</li></ol></aside>
-<article>
-<section id="inventario" hidden>
-<div class="cabecera"><h2 id="encabezado"></h2><button id="actualizar">Actualizar</button></div>
-<div class="filtros"><input type="search" id="busqueda" placeholder="Buscar en la tabla" aria-label="Buscar en la tabla"><span id="total"></span></div>
-<div class="tabla"><table><thead id="columnas"></thead><tbody id="filas"></tbody></table></div>
-<output id="errorVista" role="status"></output>
-</section>
-<section id="accesos" hidden>
-<small>ADMINISTRACIÓN</small>
-<div class="cabecera"><h2 id="tituloAcceso">Usuarios y permisos</h2>
-<button id="agregar">+ Agregar usuario</button></div>
-<div id="cuentas">
-<div class="filtros">
-<input id="buscarCuenta" type="search" placeholder="Buscar por cuenta o sede" aria-label="Buscar por cuenta o sede">
-<select id="filtroEstado" aria-label="Estado"><option value="">Todos los estados</option><option>Activa</option><option>Suspendida</option></select>
-<select id="filtroRol" aria-label="Rol"><option value="">Todos los roles</option></select>
-<span id="cantidad"></span></div>
-<div class="tabla"><table><thead><tr><th>Estado</th><th>Cuenta</th><th>Rol</th><th>Alcance</th><th>Microsoft</th></tr></thead><tbody id="lista"></tbody></table></div></div>
-<form id="permiso" hidden>
-<h3>Datos de la cuenta</h3><label>Correo UBA<input id="correo" type="email" required maxlength="64" placeholder="usuario@uba.ar"></label>
-<h3>Rol y alcance</h3><label>Permiso<select id="perfil">
-<option value="admin_sede">Administrador de sede</option>
-<option value="superadmin">Administrador general</option>
-</select></label>
-<p id="ayudaRol"></p><div id="alcance">
-<label>Sedes<select id="destinos" multiple size="5"></select></label>
-<small>Usá Ctrl o Cmd para seleccionar varias sedes.</small>
-<label>Bloques permitidos<select id="rangos" multiple size="4"></select></label>
-<small>Sin selección se permiten todos los bloques de las sedes elegidas.</small>
-<label id="equipo">MAC del teléfono<input id="asignado" maxlength="17"></label>
-</div>
-<label><input type="checkbox" id="activo" checked> Cuenta activa</label>
-<p id="vinculo"></p>
-<div class="acciones"><button type="button" id="cancelar">Cancelar</button><button>Guardar permisos</button></div>
-</form>
-<form id="enlazar" hidden>
-<label>ID de objeto del usuario en Microsoft Entra<input id="oid" required></label>
-<button>Vincular cuenta</button>
-</form>
-<output id="resultado" role="status"></output>
-</section>
-<div id="aviso" hidden>Tu cuenta está habilitada. Consultá a administración para revisar tus permisos.</div>
-<div id="asistente" hidden>
-<small id="paso"></small><h2 id="titulo" tabindex="-1"></h2>
-<form id="f" novalidate>
-<div id="catalogo"><label>Modelo<select id="modelo" required><option value="">Elegí fabricante y modelo</option></select><small id="nota"></small></label></div>
-<label id="direccion">Dirección MAC<input id="mac" placeholder="02:00:00:00:00:03" maxlength="17" required autocomplete="off"></label>
-<button type="button" id="buscar" hidden>Buscar teléfono</button>
-<div id="ubicacion">
-<label>Sede<select id="sede" required><option value="">Elegí una sede</option></select></label>
-<label>Interno<select id="interno" required disabled><option value="">Primero elegí la sede</option></select></label>
-</div>
-<div id="textos">
-
-<strong id="resumen"></strong>
-<label>Descripción administrativa<textarea id="descripcion" rows="2" maxlength="250" placeholder="Recepción, planta baja"></textarea></label>
-<label>Texto de pantalla<input id="pantalla" maxlength="100" placeholder="Recepción UBA">
-<small>Se guarda para el aprovisionamiento. La pantalla física depende del modelo y firmware.</small></label>
-</div>
-<div class="acciones"><button type="button" id="anterior">Anterior</button><button id="guardar">Siguiente</button></div>
-<output role="status" id="estado"></output>
-</form>
-</div></article></section>
-</main>
-<footer class="pie">Universidad de Buenos Aires · Dirección de Infraestructura y Operaciones · Uso interno</footer>
-<div id="notificacion" hidden>
- <span aria-hidden="true">✓</span>
- <div role="status" aria-live="polite"><strong id="mensajeExito"></strong><small id="detalleExito"></small></div>
- <button id="cerrarExito" aria-label="Cerrar notificación">×</button>
-</div>
-<dialog id="baja" aria-labelledby="tituloBaja" aria-describedby="equipoBaja efectoBaja">
- <h2 id="tituloBaja">¿Eliminar teléfono?</h2>
- <strong id="equipoBaja"></strong>
- <p id="efectoBaja">Se eliminarán el equipo y su configuración. El interno se conserva. Esta acción es irreversible.</p>
- <output id="errorBaja" role="alert"></output>
- <div class="acciones"><button id="cancelarBaja" autofocus>Cancelar</button>
- <button id="confirmarBaja">Eliminar teléfono</button></div>
-</dialog>
-</body></html>
+<link rel="stylesheet" href="/static/telefonia.css"></head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

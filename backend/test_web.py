@@ -129,7 +129,14 @@ class AccesoWeb(unittest.TestCase):
             for host in ("localhost:8025", "uba.test", "localhost.ejemplo.org", "localhost@ejemplo.org"):
                 uri = f"http://{host}/auth/microsoft/callback"
                 archivo.write_text(json.dumps(dict(config, ENTRA_REDIRECT_URI=uri)))
-                archivo.chmod(0o600)
+                from app.privacidad import proteger_prueba
+                proteger_prueba(archivo)
                 self.assertEqual(bool(configuracion()), host == "localhost:8025")
-                archivo.chmod(0o644)
+                if os.name == "nt":
+                    import subprocess
+                    subprocess.run(["icacls", archivo, "/grant", "*S-1-1-0:R"],
+                                   check=True, stdout=subprocess.DEVNULL)
+                else:
+                    archivo.chmod(0o644)
                 self.assertIsNone(configuracion())
+                archivo.unlink()

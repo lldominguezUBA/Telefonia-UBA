@@ -1,6 +1,5 @@
 """Habilita o revoca la cuenta SIP de una MAC del laboratorio, sin reiniciar."""
 import argparse
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -14,8 +13,18 @@ from ipaddress import IPv4Address
 
 def cambiar(carpeta, mac, revocar):
     archivo = carpeta / "claves.json"
+    if os.name == "nt":
+        from permisos import privado
+        if not privado(carpeta) or not privado(archivo):
+            raise ValueError("Permisos de laboratorio inseguros")
     with (carpeta / "cuentas.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
         claves = json.loads(archivo.read_text())
         if revocar:
             claves.pop(mac, None)

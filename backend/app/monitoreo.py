@@ -13,7 +13,7 @@ from sqlalchemy import select
 from .acceso import filtrar, rangos
 from .ajustes import DB
 from .bloques import completo, corto, SEDES, SEDE_POR_BLOQUE, sede_de
-from .database import Dispositivo
+from .database import Dispositivo, Interno
 from .presencia import registros
 from .schemas import Identificador
 
@@ -28,7 +28,7 @@ def canales():
         pid = os.getenv("SOFIA_PID")
         if pid:
             proceso = int(Path(pid).read_text().strip())
-            if proceso <= 0:
+            if proceso <= 0 or os.name == "nt":  # os.kill no consulta el PID en Windows
                 return None
             os.kill(proceso, 0)
         uri = Path(ruta).resolve().as_uri() + "?mode=ro"
@@ -94,19 +94,25 @@ def agrupar(filas, equipos, globales, ahora):
         yield detalle, participantes
 
 
-def instantanea(db, sede=None):
+def instantanea(db, sede=None, seleccion=None):
     visibles = {}
     for b in rangos(db):
         clave = SEDE_POR_BLOQUE[b["inicio"]]
-        if sede is not None and clave != sede:
+        if (sede is not None and clave != sede) or (seleccion is not None and clave not in seleccion):
             continue
         item = visibles.setdefault(clave, dict(sede=clave, direccion=SEDES[clave]["direccion"],
-                                              dependencias=[], telefonos=0, registrados=0))
+                                              dependencias=[], telefonos=0, registrados=0, internos=0, activos=0))
         if b["dependencia"] not in item["dependencias"]:
             item["dependencias"].append(b["dependencia"])
     if sede is not None and not visibles:
         raise HTTPException(404, "Sede inexistente o sin bloques visibles")
 
+    consulta_internos = select(Interno.numero, Interno.activo)
+    for numero_interno, habilitado in db.execute(filtrar(db, consulta_internos, Interno.numero)):
+        item = visibles.get(sede_de(numero_interno))
+        if item:
+            item["internos"] += 1
+            item["activos"] += int(habilitado)
     activos = registros()
     filas = canales()
     fecha = datetime.now(timezone.utc)
@@ -121,6 +127,7 @@ def instantanea(db, sede=None):
                 item["registrados"] += 1
 
     por_sede = defaultdict(list)
+    estados = dict(timbrando=0, en_conversacion=0, en_espera=0)
     total = 0
     globales = db.info["actor"].rol in ("superadmin", "auditor")
     for llamada, participantes in agrupar(filas or [], equipos, globales, int(fecha.timestamp())):
@@ -131,6 +138,7 @@ def instantanea(db, sede=None):
                 locales[clave].append(n)
         if locales:
             total += 1
+            estados[llamada["estado"]] += 1
         for clave, numeros in locales.items():
             por_sede[clave].append(dict(llamada, internos_locales=numeros,
                                         extensiones_locales=[corto(n) for n in numeros]))
@@ -149,14 +157,15 @@ def instantanea(db, sede=None):
                      registros_disponibles=activos is not None)
     if sede is not None:
         return dict(respuesta, **visibles[sede])
-    return dict(respuesta, simultaneas_unicas=total if filas is not None else None,
+    return dict(respuesta, estados=estados if filas is not None else None, simultaneas_unicas=total if filas is not None else None,
                 sedes=list(visibles.values()))
 
 
 @router.get("/monitoreo/sedes")
-def resumen(db: DB):
+def resumen(db: DB, sedes: str | None = None):
     """Actividad actual por sede autorizada. El total cuenta una vez cada llamada visible."""
-    return instantanea(db)
+    # El filtro solo reduce los bloques autorizados por rangos(db).
+    return instantanea(db, seleccion=set(sedes.split(",")) if sedes is not None else None)
 
 
 @router.get("/sedes/{sede}/monitoreo")

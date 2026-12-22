@@ -32,7 +32,8 @@ def configuracion():
         archivo = os.getenv("ENTRA_ARCHIVO")
         if archivo and Path(archivo).exists():
             ruta = Path(archivo)
-            if ruta.is_symlink() or ruta.stat().st_mode & 0o077 or ruta.stat().st_uid != os.getuid():
+            from .privacidad import privado
+            if not privado(ruta):
                 return None
             valores = json.loads(ruta.read_text())
         tenant = str(UUID(valores["ENTRA_TENANT_ID"]))

@@ -1,0 +1,278 @@
+[
+  {
+    "id": "uba-1",
+    "nombre": "CBC Avellaneda – Centro Universitario Regional Sur",
+    "direccion": "Av. Eva Perón y Av. General Güemes, Avellaneda, Buenos Aires",
+    "ids": ["52854450"]
+  },
+  {
+    "id": "uba-2",
+    "nombre": "CBC Barracas – Estación Buenos Aires (ex Montes de Oca)",
+    "direccion": "Astor Piazzolla 3055, CABA",
+    "ids": ["52854400"]
+  },
+  {
+    "id": "uba-3",
+    "nombre": "CBC Ciudad Universitaria / Facultad de Arquitectura, Diseño y Urbanismo (FADU)",
+    "direccion": "Int. Güiraldes 2160, Ciudad Universitaria, CABA – Pabellón III",
+    "ids": ["52854300"]
+  },
+  {
+    "id": "uba-4",
+    "nombre": "CBC Drago – Leónidas Anastasi",
+    "direccion": "Holmberg 2614, CABA",
+    "ids": ["52854500"]
+  },
+  {
+    "id": "uba-5",
+    "nombre": "CBC Lugano",
+    "direccion": "Av. Fernández de la Cruz 5430, CABA",
+    "ids": ["52877250"]
+  },
+  {
+    "id": "uba-6",
+    "nombre": "CBC Paternal / Facultad de Agronomía",
+    "direccion": "Av. San Martín 4453, CABA",
+    "ids": ["52854320", "52856420"]
+  },
+  {
+    "id": "uba-7",
+    "nombre": "CBC Puán / Facultad de Filosofía y Letras",
+    "direccion": "Puán 470, CABA",
+    "ids": ["52854340"]
+  },
+  {
+    "id": "uba-8",
+    "nombre": "CBC Ramos Mejía – sede central",
+    "direccion": "Ramos Mejía 841, CABA",
+    "ids": ["52854150"]
+  },
+  {
+    "id": "uba-9",
+    "nombre": "CBC San Isidro – Martínez (Centro Universitario Regional Norte)",
+    "direccion": "Córdoba 2001 (esq. Lima), Martínez, Buenos Aires",
+    "ids": ["52854550"]
+  },
+  {
+    "id": "uba-10",
+    "nombre": "Centro Cultural Rector Ricardo Rojas",
+    "direccion": "Av. Corrientes 2038, CABA",
+    "ids": ["52854700"]
+  },
+  {
+    "id": "uba-11",
+    "nombre": "Colegio Nacional de Buenos Aires",
+    "direccion": "Bolívar 263, CABA",
+    "ids": ["52871040"]
+  },
+  {
+    "id": "uba-12",
+    "nombre": "Dirección de Deportes UBA",
+    "direccion": "Int. Güiraldes 2160, Ciudad Universitaria, CABA – Campo de Deportes",
+    "ids": ["52856000"]
+  },
+  {
+    "id": "uba-13",
+    "nombre": "Dirección de Salud y Asistencia Social",
+    "direccion": "Hidalgo 1067, CABA",
+    "ids": ["52855700"]
+  },
+  {
+    "id": "uba-14",
+    "nombre": "DOSUBA Y REC",
+    "direccion": "Pres. José E. Uriburu 860, CABA",
+    "ids": ["52856050"]
+  },
+  {
+    "id": "uba-15",
+    "nombre": "Edificio Uriburu – Medicina, Instituto Gino Germani y Rectorado (UBA XXI)",
+    "direccion": "Pres. José E. Uriburu 950, CABA",
+    "ids": ["52852700", "52856150"]
+  },
+  {
+    "id": "uba-16",
+    "nombre": "Escuela Superior de Comercio «Carlos Pellegrini»",
+    "direccion": "Marcelo T. de Alvear 1851, CABA",
+    "ids": ["52871200"]
+  },
+  {
+    "id": "uba-17",
+    "nombre": "Facultad de Agronomía – Escuela de Floricultura y Jardinería «Juan O. Hall»",
+    "direccion": "Habana 3870, CABA",
+    "ids": ["52871000", "52871020"]
+  },
+  {
+    "id": "uba-18",
+    "nombre": "Facultad de Ciencias Económicas – sede central y anexo",
+    "direccion": "Av. Córdoba 2122, CABA",
+    "ids": ["52856500"]
+  },
+  {
+    "id": "uba-19",
+    "nombre": "Facultad de Ciencias Sociales – Marcelo T. de Alvear",
+    "direccion": "Marcelo T. de Alvear 2230, CABA",
+    "ids": ["52871500"]
+  },
+  {
+    "id": "uba-20",
+    "nombre": "Facultad de Ciencias Sociales – Santiago del Estero",
+    "direccion": "Santiago del Estero 1029, CABA",
+    "ids": ["52871700"]
+  },
+  {
+    "id": "uba-21",
+    "nombre": "Facultad de Ciencias Veterinarias – Patología y Parasitología",
+    "direccion": "Av. San Martín 5285, CABA",
+    "ids": ["52872500"]
+  },
+  {
+    "id": "uba-22",
+    "nombre": "Facultad de Ciencias Veterinarias – sede central",
+    "direccion": "Av. Chorroarín 280, CABA",
+    "ids": ["52872000"]
+  },
+  {
+    "id": "uba-23",
+    "nombre": "Facultad de Derecho",
+    "direccion": "Av. Pres. Figueroa Alcorta 2263, CABA",
+    "ids": ["52876700"]
+  },
+  {
+    "id": "uba-24",
+    "nombre": "Facultad de Derecho – Consultorio Jurídico Gratuito (Tribunales)",
+    "direccion": "Talcahuano 550, piso 8, CABA",
+    "ids": ["52877180"]
+  },
+  {
+    "id": "uba-25",
+    "nombre": "Facultad de Farmacia y Bioquímica",
+    "direccion": "Junín 954, CABA",
+    "ids": ["52874200"]
+  },
+  {
+    "id": "uba-26",
+    "nombre": "Facultad de Filosofía y Letras – Instituto Interdisciplinario Tilcara",
+    "direccion": "Belgrano 445, Tilcara, Jujuy",
+    "ids": ["52873100"]
+  },
+  {
+    "id": "uba-27",
+    "nombre": "Facultad de Filosofía y Letras – sede 25 de Mayo",
+    "direccion": "25 de Mayo 221, CABA",
+    "ids": ["52872600"]
+  },
+  {
+    "id": "uba-28",
+    "nombre": "Facultad de Ingeniería – Las Heras / CBC Ingeniería",
+    "direccion": "Av. Las Heras 2214, CABA",
+    "ids": ["52850200"]
+  },
+  {
+    "id": "uba-29",
+    "nombre": "Facultad de Ingeniería – Paseo Colón",
+    "direccion": "Av. Paseo Colón 850, CABA",
+    "ids": ["52850400"]
+  },
+  {
+    "id": "uba-30",
+    "nombre": "Facultad de Medicina – Edificio Costa Buero",
+    "direccion": "Paraguay 2201, CABA",
+    "ids": ["52853800"]
+  },
+  {
+    "id": "uba-31",
+    "nombre": "Facultad de Medicina – Escuela de Salud Pública",
+    "direccion": "Marcelo T. de Alvear 2202, CABA",
+    "ids": ["52852600"]
+  },
+  {
+    "id": "uba-32",
+    "nombre": "Facultad de Medicina – sede central",
+    "direccion": "Paraguay 2155, CABA",
+    "ids": ["52852800"]
+  },
+  {
+    "id": "uba-33",
+    "nombre": "Facultad de Odontología",
+    "direccion": "Marcelo T. de Alvear 2142, CABA",
+    "ids": ["52855840", "52876000"]
+  },
+  {
+    "id": "uba-34",
+    "nombre": "Facultad de Psicología – Hipólito Yrigoyen",
+    "direccion": "Hipólito Yrigoyen 3238/3246, CABA",
+    "ids": ["52873300"]
+  },
+  {
+    "id": "uba-35",
+    "nombre": "Facultad de Psicología – Independencia",
+    "direccion": "Av. Independencia 3065, CABA",
+    "ids": ["52873200"]
+  },
+  {
+    "id": "uba-36",
+    "nombre": "Hospital de Clínicas «José de San Martín»",
+    "direccion": "Av. Córdoba 2351, CABA",
+    "ids": ["52851000", "52856380"]
+  },
+  {
+    "id": "uba-37",
+    "nombre": "Instituto de Investigaciones Cardiológicas «Prof. Dr. Alberto C. Taquini»",
+    "direccion": "Marcelo T. de Alvear 2270, CABA",
+    "ids": ["52852750"]
+  },
+  {
+    "id": "uba-38",
+    "nombre": "Lanari",
+    "direccion": "Av. Combatientes de Malvinas 3150, CABA",
+    "ids": ["52873700"]
+  },
+  {
+    "id": "uba-39",
+    "nombre": "Roffo",
+    "direccion": "Av. San Martín 5481, CABA",
+    "ids": ["52875200"]
+  },
+  {
+    "id": "uba-40",
+    "nombre": "Vaccarezza",
+    "direccion": "Av. Vélez Sarsfield 405, CABA",
+    "ids": ["52853850"]
+  },
+  {
+    "id": "uba-41",
+    "nombre": "Museo Etnográfico «Juan B. Ambrosetti»",
+    "direccion": "Moreno 350, CABA",
+    "ids": ["52873050"]
+  },
+  {
+    "id": "uba-42",
+    "nombre": "Radio UBA",
+    "direccion": "Arenales 1371, CABA",
+    "ids": ["52855950"]
+  },
+  {
+    "id": "uba-43",
+    "nombre": "Rectorado – Relaciones Internacionales y Centros",
+    "direccion": "Ayacucho 1245, CABA",
+    "ids": ["52855600"]
+  },
+  {
+    "id": "uba-44",
+    "nombre": "Rectorado – sede Viamonte 577",
+    "direccion": "Viamonte 577, CABA",
+    "ids": ["52855750"]
+  },
+  {
+    "id": "uba-45",
+    "nombre": "Rectorado y Consejo Superior – Viamonte",
+    "direccion": "Viamonte 430, CABA",
+    "ids": ["52855000"]
+  },
+  {
+    "id": "uba-46",
+    "nombre": "Escuela Técnica UBA (ETEC) – Lugano",
+    "direccion": "Av. Escalada 4801, CABA",
+    "ids": []
+  }
+]
